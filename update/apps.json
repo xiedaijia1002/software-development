@@ -1,0 +1,11 @@
+{
+  "webview":  { "cat": "app", "name": "web预览器", "desc": "把网页打包成 App 的工具", "size": 11137 },
+  "downhill": { "cat": "game", "name": "极限山地 3D 速降", "desc": "3D 极限载具速降", "size": 2713 },
+  "archer":   { "cat": "game", "name": "暗影", "desc": "3D 动作闯关，弓手暗影", "size": 1377 },
+  "zgate":    { "cat": "game", "name": "数字门", "desc": "僵尸数字门，算数才能过", "size": 461 },
+  "viewer":   { "cat": "app", "name": "3D查看器", "desc": "打开 GLB / GLTF 模型，带照片墙", "size": 385 },
+  "earth":    { "cat": "game", "name": "地球寻物", "desc": "3D 地球寻物，跑商买房", "size": 277 },
+  "gongzuo":  { "cat": "app", "name": "工作手册", "pkg": "com.w2a.c6fu", "desc": "记产量、算工资、出月报", "size": 181 },
+  "plane":    { "cat": "game", "name": "超级飞机大战", "desc": "竖屏弹幕射击，越打越难", "size": 181 },
+  "ykxj":     { "cat": "app", "name": "幼小衔接", "pkg": "com.xiedaijia.ykxj", "desc": "幼小衔接练习，答题闯关", "size": 41 }
+}
