@@ -31,7 +31,6 @@
 | 地球寻物 | 游戏 | `3.0` | com.doubao.earthhunt | [下载](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.apk) · 277 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.dat) |
 | 工作手册 | 工具 | `3.1.4` | com.w2a.c6fu | [下载](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.html) |
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.dat) |
-| Web浏览器 | 工具 | `1.0.0` | com.doubao.webbrowser | [下载](https://github.com/xiedaijia1002/software-development/releases/download/wbrowser-v1.0.0/wbrowser-1.0.0.apk) · 29 KB | [首页](https://github.com/xiedaijia1002/software-development/releases/download/wbrowser-v1.0.0/wbrowser-v1.0.0.dat) |
 | 幼小衔接 | 工具 | `1.0.1` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.html) |
 
 ## 在线玩
