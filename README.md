@@ -23,7 +23,6 @@
 
 | 应用 | 类型 | 版本 | 包名 | 安装包 | 在线玩 |
 |---|---|---|---|---|---|
-| web预览器（旧壳） | 工具 | `1.0.0` | com.w2a.cgh4 | [下载](https://github.com/xiedaijia1002/software-development/releases/download/webview-v1.0.0/webview-1.0.0.apk) · 10.9 MB | — |
 | 极限山地 3D 速降 | 游戏 | `2.5.1` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.apk) · 2.6 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.dat) |
 | 暗影 | 游戏 | `3.8` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.8/archer-3.8.apk) · 1.3 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.8/archer-3.8.dat) |
 | 数字门 | 游戏 | `1.1` | com.doubao.zgate | [下载](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.apk) · 461 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.dat) |
