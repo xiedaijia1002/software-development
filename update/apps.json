@@ -1,10 +1,4 @@
 {
-  "webview": {
-    "cat": "app",
-    "name": "web预览器（旧壳·停更）",
-    "desc": "把网页打包成 App 的工具",
-    "size": 11137
-  },
   "downhill": {
     "cat": "game",
     "name": "极限山地 3D 速降",
