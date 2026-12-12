@@ -33,7 +33,7 @@
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.dat) |
 | 幼小衔接 | 工具 | `1.0.1` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.html) |
 
-| web预览器 | 工具 | `1.0.1` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.1/preview-1.0.1.apk) · 92 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.1/preview-v1.0.1.dat) |
+| web预览器 | 工具 | `1.0.2` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.2/preview-1.0.2.apk) · 92 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.2/preview-v1.0.2.dat) |
 
 ## 在线玩
 
