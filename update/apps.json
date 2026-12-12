@@ -1,7 +1,7 @@
 {
  "webview": {
   "cat": "app",
-  "name": "web预览器",
+  "name": "web预览器（旧壳·停更）",
   "desc": "把网页打包成 App 的工具",
   "size": 11137
  },
@@ -54,5 +54,12 @@
   "pkg": "com.xiedaijia.ykxj",
   "desc": "幼小衔接练习，答题闯关",
   "size": 41
+ },
+ "preview": {
+  "cat": "app",
+  "name": "web预览器",
+  "pkg": "com.doubao.webpreview",
+  "desc": "HTML 预览编辑器：打开 / 编辑 / 全屏预览 / 导出",
+  "size": 88
  }
 }
