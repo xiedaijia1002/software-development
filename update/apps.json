@@ -60,6 +60,6 @@
   "name": "web预览器",
   "pkg": "com.doubao.webpreview",
   "desc": "HTML 预览编辑器：打开 / 编辑 / 全屏预览 / 导出",
-  "size": 88
+  "size": 92
  }
 }
