@@ -23,7 +23,7 @@
 
 | 应用 | 类型 | 版本 | 包名 | 安装包 | 在线玩 |
 |---|---|---|---|---|---|
-| web预览器 | 工具 | `1.0.0` | — | [下载](https://github.com/xiedaijia1002/software-development/releases/download/webview-v1.0.0/webview-1.0.0.apk) · 10.9 MB | — |
+| web预览器（旧壳） | 工具 | `1.0.0` | com.w2a.cgh4 | [下载](https://github.com/xiedaijia1002/software-development/releases/download/webview-v1.0.0/webview-1.0.0.apk) · 10.9 MB | — |
 | 极限山地 3D 速降 | 游戏 | `2.5.1` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.apk) · 2.6 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.dat) |
 | 暗影 | 游戏 | `3.8` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.8/archer-3.8.apk) · 1.3 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.8/archer-3.8.dat) |
 | 数字门 | 游戏 | `1.1` | com.doubao.zgate | [下载](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.apk) · 461 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.dat) |
@@ -32,6 +32,8 @@
 | 工作手册 | 工具 | `3.1.4` | com.w2a.c6fu | [下载](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.html) |
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.dat) |
 | 幼小衔接 | 工具 | `1.0.1` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.1/ykxj-1.0.1.html) |
+
+| web预览器 | 工具 | `1.0.0` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.0/preview-1.0.0.apk) · 88 KB | — |
 
 ## 在线玩
 
