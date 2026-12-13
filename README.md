@@ -26,12 +26,12 @@
 | 极限山地 3D 速降 | 游戏 | `2.5.1` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.apk) · 2.6 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.dat) |
 | 暗影 | 游戏 | `3.9.8` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9.8/archer-v3.9.8.apk) · 1.3 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9.8/archer-v3.9.8.dat) |
 | 数字门 | 游戏 | `1.1` | com.doubao.zgate | [下载](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.apk) · 461 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.dat) |
-| 3D查看器 | 工具 | `2.2` | com.doubao.viewer3d | [下载](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v2.2/viewer-2.2.apk) · 385 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v2.2/viewer-2.2.dat) |
+| 3D查看器 | 工具 | `3.0.4` | com.doubao.viewer3d | [下载](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v3.0.4/viewer-3.0.4.apk) · 405 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v3.0.4/viewer-3.0.4.dat) |
 | 地球寻物 | 游戏 | `3.0` | com.doubao.earthhunt | [下载](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.apk) · 277 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.dat) |
-| 工作手册 | 工具 | `3.1.4` | com.w2a.c6fu | [下载](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.4/gongzuo-3.1.4.html) |
+| 工作手册 | 工具 | `3.1.5` | com.w2a.c6fu | [下载](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.5/gongzuo-3.1.5.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/gongzuo-v3.1.5/gongzuo-3.1.5.dat) |
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.dat) |
-| 幼小衔接 | 工具 | `1.0.2` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.apk) · 44 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.dat) |
-| web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.apk) · 92 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.dat) |
+| 幼小衔接 | 工具 | `1.0.2` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.dat) |
+| web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.apk) · 89 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.dat) |
 
 ## 在线玩
 
@@ -54,7 +54,7 @@
 
 | | 规则 |
 |---|---|
-| 安装包 | `key-版本.apk`，如 `gongzuo-3.1.4.apk` |
+| 安装包 | `key-版本.apk`，如 `gongzuo-3.1.5.apk` |
 | 在线玩 | `key-版本.dat` 或 `key-版本.html` |
 | 语言 | **全部英文小写**。GitHub 附件接口会丢弃中文文件名 |
 
