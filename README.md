@@ -24,7 +24,7 @@
 | 应用 | 类型 | 版本 | 包名 | 安装包 | 在线玩 |
 |---|---|---|---|---|---|
 | 极限山地 3D 速降 | 游戏 | `2.5.1` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.apk) · 2.6 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.1/downhill-2.5.1.dat) |
-| 暗影 | 游戏 | `3.9` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9/archer-v3.9.apk) · 1.3 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9/archer-v3.9.dat) |
+| 暗影 | 游戏 | `3.9.8` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9.8/archer-v3.9.8.apk) · 1.3 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9.8/archer-v3.9.8.dat) |
 | 数字门 | 游戏 | `1.1` | com.doubao.zgate | [下载](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.apk) · 461 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.1/zgate-1.1.dat) |
 | 3D查看器 | 工具 | `2.2` | com.doubao.viewer3d | [下载](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v2.2/viewer-2.2.apk) · 385 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v2.2/viewer-2.2.dat) |
 | 地球寻物 | 游戏 | `3.0` | com.doubao.earthhunt | [下载](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.apk) · 277 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/earth-v3.0/earth-3.0.dat) |
