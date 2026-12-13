@@ -32,7 +32,7 @@
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.dat) |
 | 幼小衔接 | 工具 | `1.0.2` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.dat) |
 | web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.apk) · 89 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.dat) |
-| 看剧AI | 工具 | `1.0.2` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.2/kanju-1.0.2.apk) · 29 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.2/kanju-v1.0.2.html) |
+| 看剧AI | 工具 | `1.0.3` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-1.0.3.apk) · 29 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-v1.0.3.html) |
 
 ## 在线玩
 
