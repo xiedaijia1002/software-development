@@ -35,6 +35,7 @@
 | 看剧AI | 工具 | `1.0.3` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-1.0.3.apk) · 29 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-v1.0.3.html) |
 | 记账本 | 工具 | `1.1.0` | com.doubao.jizhang | [下载](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-v1.1.0.apk) · 37 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-v1.1.0.dat) |
 | 叠了个叠 | 游戏 | `1.0.0` | com.doubao.stack | [下载](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.apk) · 2.7 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.html) |
+| GitHub 浏览器 | 工具 | `1.1.0` | com.xiedaijia.ghbrowser | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ghbrowser-v1.1.0/ghbrowser-v1.1.0.apk) · 73 KB | — |
 
 ## 在线玩
 
