@@ -38,6 +38,9 @@ def main():
     for rel in releases:
         if rel["tag_name"].lower().endswith("-test"):
             continue
+        # 商店自己的网页版就是 Pages 根目录，不需要往 play/ 里放副本
+        if rel["tag_name"].lower().startswith("store-v"):
+            continue
         for a in rel.get("assets", []):
             name = a["name"]
             if not name.lower().endswith((".dat", ".html", ".htm")):
