@@ -33,7 +33,7 @@
 | 幼小衔接 | 工具 | `1.0.2` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.apk) · 41 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.dat) |
 | web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.apk) · 89 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.dat) |
 | 看剧AI | 工具 | `1.0.3` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-1.0.3.apk) · 29 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-v1.0.3.html) |
-| 记账本 | 工具 | `1.0.1` | com.doubao.jizhang | [下载](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.0.1/jizhang-v1.0.1.apk) · 4.5 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.0.1/jizhang-v1.0.1.html) |
+| 记账本 | 工具 | `1.1.0` | com.doubao.jizhang | [下载](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-v1.1.0.apk) · 37 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-v1.1.0.dat) |
 | 叠了个叠 | 游戏 | `1.0.0` | com.doubao.stack | [下载](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.apk) · 2.7 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.html) |
 
 ## 在线玩
