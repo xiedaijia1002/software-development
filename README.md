@@ -54,7 +54,7 @@ https://xiedaijia1002.github.io/software-development/play/<key>-<版本>.html
 发完新版跑一次：
 
 ```bash
-python3 tools/sync_play.py     # 把 release 里的 .dat / .html 同步到 docs/play/
+python3 tools/sync_play.py     # 把 release 里的 .html（旧的 .dat 也认）同步到 docs/play/
 git add -A && git commit -m "同步网页版" && git push
 ```
 
@@ -76,8 +76,8 @@ Pages 检测到 push 会自动重建，一分钟左右生效。**漏了这步，
 | | 规则 |
 |---|---|
 | 安装包 | `key-版本.apk`，如 `gongzuo-3.1.5.apk` |
-| 在线玩 | `key-版本.dat`（发到 release）→ Pages 上是 `key-版本.html` |
-| 同步 | 发完版跑 `tools/sync_play.py`，否则在线玩 404 |
+| 在线玩 | `key-版本.html`，与 APK 同一个发行版（旧包的 `.dat` 仍兼容） |
+| 同步 | 发完版跑 `tools/sync_play.py`，把它复制到 `docs/play/`，否则在线玩 404 |
 | 语言 | **全部英文小写**。GitHub 附件接口会丢弃中文文件名 |
 
 ## 关于签名
