@@ -39,9 +39,24 @@
 
 ## 在线玩
 
-带 `.dat` 或 `.html` 附件的应用可以直接在百宝匣里玩，不装 APK：网页版走 iframe 加载，APK 内走本地域名 `https://<key>.webplay.local/index.html`。
+网页版不装 APK 也能玩，但**不能直接链 release 附件**：GitHub 对附件强制 `Content-Disposition: attachment`，点开只会下载。
 
-游戏本体按 `应用key@版本@附件链接` 缓存在手机上，30 天有效，最多留 8 个，玩过的游戏再次打开不用重新下载。
+所以网页版统一托管在 GitHub Pages：
+
+```
+https://xiedaijia1002.github.io/software-development/play/<key>-<版本>.html
+```
+
+商店里的「在线玩」是按应用 key 现拼这个地址，再用 iframe 直接加载；APK 内则是本地域名 `https://<key>.webplay.local/index.html`。
+
+发完新版跑一次：
+
+```bash
+python3 tools/sync_play.py     # 把 release 里的 .dat / .html 同步到 docs/play/
+git add -A && git commit -m "同步网页版" && git push
+```
+
+Pages 检测到 push 会自动重建，一分钟左右生效。**漏了这步，新版在页面上就是 404。**
 
 ## 自动更新
 
@@ -59,7 +74,8 @@
 | | 规则 |
 |---|---|
 | 安装包 | `key-版本.apk`，如 `gongzuo-3.1.5.apk` |
-| 在线玩 | `key-版本.dat` 或 `key-版本.html` |
+| 在线玩 | `key-版本.dat`（发到 release）→ Pages 上是 `key-版本.html` |
+| 同步 | 发完版跑 `tools/sync_play.py`，否则在线玩 404 |
 | 语言 | **全部英文小写**。GitHub 附件接口会丢弃中文文件名 |
 
 ## 关于签名
