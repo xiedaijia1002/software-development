@@ -76,7 +76,7 @@ Pages 检测到 push 会自动重建，一分钟左右生效。**漏了这步，
 |---|---|
 | 安装包 | `key-版本.apk`，如 `gongzuo-3.1.5.apk` |
 | 在线玩 | `key-版本.html`，与 APK 同一个发行版（旧包的 `.dat` 仍兼容） |
-| 同步 | 发完版跑 `tools/sync_play.py`，把它复制到 `docs/play/`，否则在线玩 404 |
+| 同步 | 发完版跑 `tools/sync_play.py` 复制到 `docs/play/`，否则网页版 404；APK 下载与自更新走 Gitee |
 | 语言 | **全部英文小写**。GitHub 附件接口会丢弃中文文件名 |
 
 ## 关于签名
