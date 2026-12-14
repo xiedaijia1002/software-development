@@ -4,7 +4,7 @@
 
 自建的私人应用商店。手机上装一个「百宝匣」，之后所有 App 和游戏都在里面发现、安装、在线玩、自动更新。
 
-**[⬇ 下载百宝匣 v2.4.3](https://github.com/xiedaijia1002/software-development/releases/download/store-v2.4.3/store-2.4.3.apk)** · 460 KB · Android 8.0+
+**[⬇ 下载百宝匣 v2.4.3](https://github.com/xiedaijia1002/software-development/releases/download/store-v2.4.3/store-v2.4.3.apk)** · 460 KB · Android 8.0+
 
 **[🌐 网页版 · 不装也能用](https://xiedaijia1002.github.io/software-development/)** · 浏览器直接打开，装不了 App 的设备也能逛
 
