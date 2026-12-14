@@ -546,6 +546,13 @@
       });
     }
     function fromNet(){
+      /* Pages 上的 play/*.html 本身就是可直读、同源的网页：直接挂 iframe src。
+         比 fetch 全文再塞 srcdoc 快得多（9MB 的下坡塞 srcdoc 会直接把微信卡死） */
+      if(/^https?:\/\/[^\/]+\//i.test(url) && url.indexOf('/play/')>0 && /\.html?(\?|#|$)/i.test(url)){
+        PFRAME.removeAttribute('srcdoc');
+        PFRAME.src=url;
+        return;
+      }
       resolveApi(url, function(api, why){
         if(!api){ fail(why||'拿不到可直读的地址'); return; }
         fetch(api,{cache:'no-store'})
