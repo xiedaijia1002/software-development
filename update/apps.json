@@ -69,8 +69,8 @@
     "cat": "app",
     "name": "记账本",
     "pkg": "com.doubao.jizhang",
-    "desc": "记一笔、月度结余、收支统计",
-    "size": 4587,
+    "desc": "家庭记账：买菜日用分类、预算进度、谁花的",
+    "size": 37,
     "icon": "https://raw.githubusercontent.com/xiedaijia1002/software-development/main/update/icons/jizhang.png"
   },
   "stack": {
