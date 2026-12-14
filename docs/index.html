@@ -247,6 +247,7 @@
   var API='https://gitee.com/api/v5/repos/xie-daijia/software-development/releases?per_page=100';
   var REG_API='https://gitee.com/api/v5/repos/xie-daijia/software-development/contents/update/apps.json?ref=master';
   var VER='2.4.3';
+  var AUTO=false;              /* 后台静默刷新只做一次，防止来回打接口 */
   var LS='bbxw_';
   function lsGet(k){ try{ var v=localStorage.getItem(LS+k); return v==null?'':v; }catch(e){ return ''; } }
   function lsSet(k,v){ try{ localStorage.setItem(LS+k, String(v==null?'':v)); }catch(e){} }
@@ -569,7 +570,8 @@
     function fromNet(){
       /* Pages 上的 play/*.html 本身就是可直读、同源的网页：直接挂 iframe src。
          比 fetch 全文再塞 srcdoc 快得多（9MB 的下坡塞 srcdoc 会直接把微信卡死） */
-      if(/^https?:\/\/[^\/]+\//i.test(url) && url.indexOf('/play/')>0 && /\.html?(\?|#|$)/i.test(url)){
+      /* 绝对地址的 /play/*.html，或同域相对 play/*.html：都直接挂 iframe src，不经过 Gitee 接口 */
+      if(/\.html?(\?|#|$)/i.test(url) && (url.indexOf('/play/')>0 || /^play\//i.test(url))){
         PFRAME.removeAttribute('srcdoc');
         PFRAME.src=url;
         return;
@@ -611,7 +613,11 @@
     apps:function(){ return '[]'; },                 /* 浏览器读不到本机应用 */
     installed:function(pkg){ return lsGet('inst_'+pkg); },
     releases:function(){
-      if(REL) return REL;
+      if(REL){
+        /* 首屏用快照/缓存秒开，随后后台静默拉一次 Gitee；限流或断网就什么都不说 */
+        if(!AUTO){ AUTO=true; setTimeout(function(){ fetchRel(true); }, 800); }
+        return REL;
+      }
       /* 先给缓存，立刻能出列表；缓存超过 10 分钟才静默刷新一次，避免每次打开都打接口 */
       var c=lsGet('rel_cache');
       if(c){
@@ -974,7 +980,7 @@ function closeSheet(){
 /* ---------------- 在线玩清单 ---------------- */
 /* 同一个发行版里挂 .dat 或 .html 就算有网页版，版本号跟 tag 走，和 APK 永远对齐 */
 /* release 附件一律强制下载，点了只会存文件；真正能玩的是 Pages 上的同名 .html */
-var PAGES_PLAY='https://xiedaijia1002.github.io/software-development/play/';
+var PAGES_PLAY='play/';   /* 相对路径：GitHub Pages 与 CloudBase 各自同域读取 */
 function playUrlOf(name){
   return PAGES_PLAY + String(name||'').replace(/\.(dat|html?)$/i,'') + '.html';
 }
