@@ -328,7 +328,13 @@
         if(t.trim().charAt(0)!=='{') throw new Error('格式不对');
         REGTXT=t;
       })
-      .catch(function(){});
+      .catch(function(){
+        /* Gitee contents 接口读不到时，退回同域快照，图标和描述不至于全丢 */
+        return fetch('data/apps.json',{cache:'no-store'})
+          .then(function(r){ return r.ok ? r.text() : ''; })
+          .then(function(t){ if(t && t.trim().charAt(0)==='{') REGTXT=t; })
+          .catch(function(){});
+      });
   }
 
   function fetchRel(silent){
@@ -351,8 +357,22 @@
       })
       .catch(function(e){
         fetching=false; tries++;
-        if(hadCache){ if(!silent) toast('Gitee 忙，先用本地缓存'); }
-        else { toast('读库失败：'+e.message+'（点右上角 ↻ 重试）'); }
+        /* 先退回同域快照：Gitee 限流/被墙/跨域被拦时，商店照样能逛能下载 */
+        fetch('data/releases.json',{cache:'no-store'})
+          .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+          .then(function(t){
+            if(!t || t.trim().charAt(0)!=='[') throw new Error('快照为空');
+            REL=t;
+            lsSet('rel_cache', t);
+            lsSet('rel_ts', String(Date.now()));
+            try{ fillOwn(JSON.parse(t)); }catch(_){}
+            fetchReg().then(function(){ if(window.__onResume) window.__onResume(); });
+            if(!silent) toast('Gitee 连不上，用的是站内快照');
+          })
+          .catch(function(){
+            if(hadCache){ if(!silent) toast('Gitee 忙，先用本地缓存'); }
+            else { toast('读库失败：'+e.message+'（点右上角 ↻ 重试）'); }
+          });
       });
   }
 
@@ -361,14 +381,13 @@
     if(REL) return;
     var c=lsGet('rel_cache');
     if(c) return;                       /* 有缓存就不用阻塞，走后台刷新 */
+    /* 先拿同域快照垫底：几乎瞬回，保证首屏一定有货；Gitee 那边随后覆盖 */
     try{
       var x=new XMLHttpRequest();
-      x.open('GET', API, false);
+      x.open('GET','data/releases.json',false);
       x.send(null);
-      if(x.status===200 && x.responseText){
+      if(x.status===200 && x.responseText && x.responseText.trim().charAt(0)==='['){
         REL=x.responseText;
-        lsSet('rel_cache', REL);
-        lsSet('rel_ts', String(Date.now()));
       }
     }catch(e){}
   })();
