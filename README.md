@@ -36,7 +36,7 @@
 | web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-1.0.3.apk) · 89 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/preview-1.0.3.html) |
 | 记账本 | 工具 | `1.1.0` | com.doubao.jizhang | [下载](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-1.1.0.apk) · 37 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/jizhang-1.1.0.html) |
 | 叠了个叠 | 游戏 | `1.0.0` | com.doubao.stack | [下载](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-1.0.0.apk) · 2.7 MB | [在线玩](https://xiedaijia1002.github.io/software-development/play/stack-1.0.0.html) |
-| GitHub 浏览器 | 工具 | `1.1.18` | com.xiedaijia.ghbrowser | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ghbrowser-v1.1.18/ghbrowser-v1.1.18.apk) · 85 KB | — |
+| GitHub 浏览器 | 工具 | `1.1.19` | com.xiedaijia.ghbrowser | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ghbrowser-v1.1.19/ghbrowser-v1.1.19.apk) · 85 KB | — |
 
 ## 在线玩
 
