@@ -32,9 +32,9 @@
 | 超级飞机大战 | 游戏 | `1.1` | com.doubao.superplane | [下载](https://github.com/xiedaijia1002/software-development/releases/download/plane-v1.1/plane-1.1.apk) · 181 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/plane-1.1.html) |
 | 幼小衔接 | 工具 | `1.0.2` | com.xiedaijia.ykxj | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ykxj-v1.0.2/ykxj-v1.0.2.apk) · 41 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/ykxj-1.0.2.html) |
 | web预览器 | 工具 | `1.0.3` | com.doubao.webpreview | [下载](https://github.com/xiedaijia1002/software-development/releases/download/preview-v1.0.3/preview-v1.0.3.apk) · 89 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/preview-1.0.3.html) |
-| 看剧AI | 工具 | `1.0.3` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-1.0.3.apk) · 29 KB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-v1.0.3.html) |
+| 看剧AI | 工具 | `1.0.3` | com.doubao.kanju | [下载](https://github.com/xiedaijia1002/software-development/releases/download/kanju-v1.0.3/kanju-1.0.3.apk) · 29 KB | — |
 | 记账本 | 工具 | `1.1.0` | com.doubao.jizhang | [下载](https://github.com/xiedaijia1002/software-development/releases/download/jizhang-v1.1.0/jizhang-v1.1.0.apk) · 37 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/jizhang-1.1.0.html) |
-| 叠了个叠 | 游戏 | `1.0.0` | com.doubao.stack | [下载](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.apk) · 2.7 MB | [在线玩](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.html) |
+| 叠了个叠 | 游戏 | `1.0.0` | com.doubao.stack | [下载](https://github.com/xiedaijia1002/software-development/releases/download/stack-v1.0.0/stack-v1.0.0.apk) · 2.7 MB | [在线玩](https://xiedaijia1002.github.io/software-development/play/stack-1.0.0.html) |
 | GitHub 浏览器 | 工具 | `1.1.0` | com.xiedaijia.ghbrowser | [下载](https://github.com/xiedaijia1002/software-development/releases/download/ghbrowser-v1.1.0/ghbrowser-v1.1.0.apk) · 73 KB | — |
 
 ## 在线玩
