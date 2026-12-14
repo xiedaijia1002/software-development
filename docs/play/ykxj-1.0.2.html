@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f6f1ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>幼小衔接大冒险</title>
+<style>
+  :root{
+    --purple:#7c5cff;
+    --purple-d:#5b3ce0;
+    --orange:#ff9f43;
+    --pink:#ff6f91;
+    --blue:#3fa9f5;
+    --green:#28c76f;
+    --red:#ff5c5c;
+    --ink:#2d2a45;
+    --ink-2:#6c6a86;
+    --card:#ffffff;
+    --shadow:0 18px 44px rgba(88,64,180,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#f8f4ff 0%,#eef6ff 45%,#fff5f8 100%);
+    overflow:hidden;
+    user-select:none;
+    touch-action:manipulation;
+  }
+  .bubbles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+  .bubbles i{position:absolute;border-radius:50%;opacity:.5;filter:blur(1px);animation:float 14s ease-in-out infinite;}
+  .bubbles i:nth-child(1){width:150px;height:150px;left:-40px;top:8%;background:#d9c9ff;}
+  .bubbles i:nth-child(2){width:100px;height:100px;right:-25px;top:22%;background:#bfe3ff;animation-delay:-4s;}
+  .bubbles i:nth-child(3){width:120px;height:120px;left:12%;bottom:-40px;background:#ffd6e5;animation-delay:-7s;}
+  .bubbles i:nth-child(4){width:70px;height:70px;right:18%;bottom:12%;background:#c8f4e0;animation-delay:-2s;}
+  @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-26px) scale(1.06);}}
+
+  #app{position:relative;z-index:1;height:100%;}
+  .screen{
+    position:absolute;inset:0;
+    display:none;
+    flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px);
+  }
+  .screen.active{display:flex;animation:screenIn .32s ease both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* ---------- 首页 ---------- */
+  .home-head{text-align:center;margin:12px 0 6px;}
+  .home-head h1{
+    margin:0;font-size:30px;letter-spacing:1px;
+    background:linear-gradient(90deg,#7c5cff,#ff6f91 55%,#ff9f43);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .home-head p{margin:8px 0 0;font-size:13px;color:var(--ink-2);letter-spacing:1px;}
+  .mode-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:13px;padding:6px 0 4px;}
+  .mode-card{
+    position:relative;
+    display:grid;
+    grid-template-columns:60px 1fr auto;
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:13px;
+    width:100%;
+    padding:16px 16px;
+    border:none;
+    border-radius:24px;
+    background:var(--card);
+    box-shadow:var(--shadow);
+    text-align:left;
+    cursor:pointer;
+    transition:transform .16s ease;
+    border-bottom:5px solid rgba(0,0,0,.06);
+  }
+  .mode-card:active{transform:scale(.975);}
+  .mode-emoji{
+    grid-row:1 / span 2;
+    width:60px;height:60px;border-radius:19px;
+    display:grid;place-items:center;font-size:30px;
+    background:#f2edff;
+  }
+  .mode-name{font-size:20px;font-weight:800;letter-spacing:.5px;}
+  .mode-desc{font-size:12.5px;color:var(--ink-2);margin-top:3px;}
+  .mode-best{
+    grid-row:1 / span 2;
+    font-size:11.5px;font-weight:700;color:#fff;
+    padding:7px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .mode-card.chinese .mode-emoji{background:#fff0e6;}
+  .mode-card.chinese .mode-best{background:linear-gradient(135deg,#ff9f43,#ff7a45);}
+  .mode-card.math .mode-emoji{background:#e7f4ff;}
+  .mode-card.math .mode-best{background:linear-gradient(135deg,#3fa9f5,#2f7bef);}
+  .mode-card.mixed .mode-emoji{background:#f1e9ff;}
+  .mode-card.mixed .mode-best{background:linear-gradient(135deg,#a06bff,#7c5cff);}
+
+  .home-foot{display:flex;align-items:center;justify-content:space-between;padding-bottom:2px;}
+  .home-foot span{font-size:11.5px;color:#a9a6bd;}
+  .parent-entry{
+    border:none;background:none;font-family:inherit;font-size:12.5px;
+    color:#8b88a3;padding:8px 4px;cursor:pointer;
+  }
+  .parent-entry::after{content:" ›";}
+
+  .sound-btn{
+    position:absolute;right:18px;top:calc(env(safe-area-inset-top) + 12px);
+    width:40px;height:40px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.85);box-shadow:0 6px 16px rgba(88,64,180,.14);
+    font-size:18px;cursor:pointer;z-index:5;
+  }
+
+  /* ---------- 游戏页 ---------- */
+  .game-top{display:flex;align-items:center;gap:12px;height:44px;flex:0 0 auto;}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;border:none;flex:0 0 auto;
+    background:#fff;box-shadow:0 6px 16px rgba(88,64,180,.14);
+    font-size:19px;line-height:1;color:var(--ink);cursor:pointer;
+  }
+  .progress{flex:1;height:12px;border-radius:999px;background:#e6e2f5;overflow:hidden;}
+  .progress-fill{
+    height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#a06bff,#7c5cff 60%,#3fa9f5);
+    transition:width .32s cubic-bezier(.3,.9,.3,1);
+  }
+  .score-chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    background:#fff;border-radius:999px;padding:7px 12px;
+    font-size:15px;font-weight:800;box-shadow:0 6px 16px rgba(88,64,180,.14);
+  }
+
+  .q-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 4px;min-height:0;}
+  .q-badge{
+    font-size:12px;font-weight:800;letter-spacing:2px;color:#fff;
+    background:linear-gradient(135deg,#a06bff,#7c5cff);
+    padding:5px 13px;border-radius:999px;margin-bottom:16px;
+  }
+  .q-badge.math{background:linear-gradient(135deg,#3fa9f5,#2f7bef);}
+  .q-badge.chinese{background:linear-gradient(135deg,#ff9f43,#ff7a45);}
+  .q-prompt{
+    font-size:clamp(24px,7.4vw,34px);
+    font-weight:800;line-height:1.45;letter-spacing:1px;
+    color:var(--ink);
+    animation:qIn .26s ease both;
+    max-width:100%;
+    word-break:break-word;
+  }
+  @keyframes qIn{from{opacity:0;transform:translateY(8px) scale(.98);}to{opacity:1;transform:none;}}
+  .q-prompt b{color:var(--purple-d);}
+  .q-prompt .pin{
+    display:inline-block;color:#2f7bef;font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;letter-spacing:2px;
+  }
+  .q-prompt .pic{display:block;font-size:clamp(58px,19vw,88px);line-height:1.1;margin-bottom:6px;}
+  .q-prompt .shapes{display:block;font-size:clamp(26px,8vw,38px);letter-spacing:8px;margin-top:6px;color:#4a3f6b;}
+  .q-prompt .expr{display:inline-block;font-size:clamp(36px,11vw,52px);letter-spacing:4px;color:var(--ink);}
+
+  /* ---------- 选项 ---------- */
+  .options{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:4px;}
+  .options.row3{grid-template-columns:repeat(3,1fr);}
+  .opt{
+    position:relative;
+    min-height:66px;padding:14px 10px;
+    border:none;border-radius:22px;
+    background:#fff;
+    box-shadow:0 10px 22px rgba(88,64,180,.13);
+    border-bottom:4px solid #e8e4f6;
+    font-size:clamp(20px,5.6vw,26px);font-weight:800;color:var(--ink);
+    font-family:inherit;
+    cursor:pointer;
+    transition:transform .12s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+    animation:optIn .28s ease both;
+    word-break:break-word;
+  }
+  .opt:nth-child(2){animation-delay:.04s;}
+  .opt:nth-child(3){animation-delay:.08s;}
+  .opt:nth-child(4){animation-delay:.12s;}
+  @keyframes optIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  .opt:active{transform:scale(.96);}
+  .opt.correct{
+    background:linear-gradient(135deg,#4ddb92,#28c76f);color:#fff;
+    border-bottom-color:#1ea85a;box-shadow:0 12px 26px rgba(40,199,111,.34);
+  }
+  .opt.correct::after{content:"✓";position:absolute;top:6px;right:10px;font-size:15px;color:#fff;}
+  .opt.wrong{
+    background:linear-gradient(135deg,#ff8a8a,#ff5c5c);color:#fff;
+    border-bottom-color:#e04141;animation:shake .34s ease;
+  }
+  .opt.wrong::after{content:"✕";position:absolute;top:6px;right:10px;font-size:14px;color:#fff;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}50%{transform:translateX(7px);}75%{transform:translateX(-4px);}}
+  .opt.dim{opacity:.42;}
+
+  /* ---------- 反馈 ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);
+    transform:translate(-50%,26px);
+    width:calc(100% - 36px);max-width:420px;
+    padding:14px 16px;border-radius:20px;
+    background:rgba(45,42,69,.94);color:#fff;
+    font-size:14px;line-height:1.5;text-align:left;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+    z-index:120;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast b{display:block;font-size:16px;margin-bottom:3px;}
+  .toast.ok b{color:#6ef0a8;}
+  .toast.no b{color:#ffb3b3;}
+
+  /* ---------- 结算 ---------- */
+  .result-wrap{flex:1;display:flex;align-items:center;justify-content:center;}
+  .result-card{
+    width:100%;max-width:400px;background:#fff;border-radius:30px;
+    box-shadow:var(--shadow);padding:26px 22px 20px;text-align:center;
+    animation:pop .34s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
+  .result-stars{font-size:40px;letter-spacing:6px;line-height:1;color:#ffc93c;}
+  .result-stars .off{color:#e6e2f5;}
+  .result-card h2{margin:14px 0 6px;font-size:24px;}
+  .result-desc{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.6;}
+  .stat-row{display:flex;justify-content:space-around;margin:18px 0 20px;}
+  .stat{display:flex;flex-direction:column;gap:4px;}
+  .stat span:first-child{font-size:22px;font-weight:800;color:var(--purple-d);}
+  .stat span:last-child{font-size:11.5px;color:#a9a6bd;}
+  .btn{
+    display:block;width:100%;min-height:54px;border:none;border-radius:18px;
+    font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{
+    color:#fff;background:linear-gradient(135deg,#a06bff,#7c5cff);
+    box-shadow:0 12px 26px rgba(124,92,255,.35);margin-bottom:10px;
+  }
+  .btn-ghost{background:#f3f0fb;color:var(--ink-2);}
+
+  /* ---------- 家长模式 ---------- */
+  .parent-top{display:flex;align-items:center;gap:10px;flex:0 0 auto;height:44px;}
+  .parent-top h2{flex:1;text-align:center;font-size:18px;margin:0;letter-spacing:2px;}
+  .parent-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 2px 30px;}
+  .p-card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 24px rgba(88,64,180,.1);margin-bottom:12px;}
+  .p-title{font-size:12.5px;font-weight:800;color:#6c6a86;letter-spacing:1.5px;margin-bottom:12px;}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .kpi{background:#f8f5ff;border-radius:16px;padding:12px 14px;}
+  .kpi b{display:block;font-size:23px;color:#5b3ce0;line-height:1.2;}
+  .kpi span{font-size:11.5px;color:#8b88a3;}
+  .bar-row{margin-bottom:12px;}
+  .bar-row:last-child{margin-bottom:0;}
+  .bar-head{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;color:#4a4563;}
+  .bar-head em{font-style:normal;color:#8b88a3;}
+  .bar{height:9px;background:#efeafd;border-radius:99px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a06bff,#7c5cff);transition:width .4s ease;}
+  .bar.low i{background:linear-gradient(90deg,#ffb36b,#ff7a45);}
+  .week{display:flex;align-items:flex-end;gap:7px;height:96px;}
+  .week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:#8b88a3;}
+  .week i{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#b79aff,#7c5cff);min-height:3px;}
+  .wrong-item{padding:9px 0;border-bottom:1px dashed #eee9f8;font-size:12.5px;line-height:1.55;color:#4a4563;}
+  .wrong-item:last-child{border-bottom:none;}
+  .wrong-item .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:#f1e9ff;color:#7c5cff;margin-right:6px;}
+  .wrong-item em{color:#e04141;font-style:normal;font-weight:700;}
+  .wrong-item s{color:#1ea85a;text-decoration:none;font-weight:700;}
+  .empty{font-size:12.5px;color:#a9a6bd;text-align:center;padding:12px 0;}
+  .p-actions{display:flex;gap:10px;margin-top:14px;}
+  .p-actions .btn{min-height:46px;font-size:14px;}
+
+  /* ---------- 弹层 ---------- */
+  .modal{
+    position:fixed;inset:0;background:rgba(38,32,60,.42);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:300;
+  }
+  .modal.show{display:flex;animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal-card{
+    width:100%;max-width:380px;background:#fff;border-radius:24px;padding:22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.25);animation:pop .25s ease;
+  }
+  .modal-card h3{margin:0 0 6px;font-size:18px;text-align:center;}
+  .modal-card p.hint{margin:0;font-size:12.5px;color:#8b88a3;text-align:center;line-height:1.5;}
+  .gate-q{text-align:center;font-size:30px;font-weight:800;margin:16px 0 6px;color:var(--purple-d);letter-spacing:2px;}
+  .gate-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+  .gate-opts button{
+    min-height:56px;border:none;border-radius:16px;background:#f3f0fb;
+    font-size:22px;font-weight:800;font-family:inherit;color:var(--ink);cursor:pointer;
+  }
+  .gate-opts button:active{background:#e7e0fa;}
+  .gate-err{text-align:center;color:#e04141;font-size:12.5px;height:16px;}
+  #data-text{
+    width:100%;height:230px;margin:12px 0;border-radius:14px;border:1px solid #e6e2f5;
+    padding:12px;font-size:12px;line-height:1.6;font-family:inherit;resize:none;color:#2d2a45;
+    background:#faf8ff;
+  }
+
+  .confetti{position:fixed;width:9px;height:13px;border-radius:3px;pointer-events:none;z-index:200;animation:fly 1.2s cubic-bezier(.2,.7,.3,1) forwards;}
+  @keyframes fly{
+    0%{transform:translate(0,0) rotate(0);opacity:1;}
+    100%{transform:translate(var(--tx),58vh) rotate(var(--rot));opacity:0;}
+  }
+</style>
+</head>
+<body>
+<div class="bubbles"><i></i><i></i><i></i><i></i></div>
+
+<main id="app">
+  <!-- 首页 -->
+  <section class="screen active" id="screen-home">
+    <button class="sound-btn" id="btn-sound" aria-label="声音开关">🔊</button>
+    <div class="home-head">
+      <h1>幼小衔接大冒险</h1>
+      <p>语文 · 数学 · 从最基础开始</p>
+    </div>
+    <div class="mode-list">
+      <button class="mode-card chinese" data-mode="chinese">
+        <span class="mode-emoji">📖</span>
+        <span class="mode-name">语文小课堂</span>
+        <span class="mode-desc">看图识字 · 拼音 · 反义词</span>
+        <span class="mode-best" id="best-chinese">最高 0 分</span>
+      </button>
+      <button class="mode-card math" data-mode="math">
+        <span class="mode-emoji">🔢</span>
+        <span class="mode-name">数学小天才</span>
+        <span class="mode-desc">10 以内加减 · 比大小 · 数图形</span>
+        <span class="mode-best" id="best-math">最高 0 分</span>
+      </button>
+      <button class="mode-card mixed" data-mode="mixed">
+        <span class="mode-emoji">🌈</span>
+        <span class="mode-name">综合大挑战</span>
+        <span class="mode-desc">语文数学各一半，交替出题</span>
+        <span class="mode-best" id="best-mixed">最高 0 分</span>
+      </button>
+    </div>
+    <div class="home-foot">
+      <span>每关 10 题 · 每题会自动朗读</span>
+      <button class="parent-entry" id="btn-parent">家长模式</button>
+    </div>
+  </section>
+
+  <!-- 游戏页 -->
+  <section class="screen" id="screen-game">
+    <div class="game-top">
+      <button class="icon-btn" id="btn-back" aria-label="返回">←</button>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="score-chip">⭐ <span id="score-val">0</span></div>
+    </div>
+    <div class="q-area">
+      <div class="q-badge" id="q-badge">语文</div>
+      <div class="q-prompt" id="q-prompt"></div>
+    </div>
+    <div class="options" id="options"></div>
+  </section>
+
+  <!-- 结算页 -->
+  <section class="screen" id="screen-result">
+    <div class="result-wrap">
+      <div class="result-card">
+        <div class="result-stars" id="result-stars"></div>
+        <h2 id="result-title"></h2>
+        <p class="result-desc" id="result-desc"></p>
+        <div class="stat-row">
+          <div class="stat"><span id="stat-correct">0</span><span>答对题数</span></div>
+          <div class="stat"><span id="stat-combo">0</span><span>最高连击</span></div>
+          <div class="stat"><span id="stat-score">0</span><span>本关得分</span></div>
+        </div>
+        <button class="btn btn-primary" id="btn-again"></button>
+        <button class="btn btn-ghost" id="btn-home">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 家长模式 -->
+  <section class="screen" id="screen-parent">
+    <div class="parent-top">
+      <button class="icon-btn" id="btn-parent-back" aria-label="返回">←</button>
+      <h2>家长模式</h2>
+      <button class="icon-btn" id="btn-parent-copy" aria-label="数据">📋</button>
+    </div>
+    <div class="parent-scroll" id="parent-body"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- 家长验证 -->
+<div class="modal" id="modal-gate">
+  <div class="modal-card" id="gate-card">
+    <h3>家长验证</h3>
+    <p class="hint">请计算下面的题目，确认是家长本人</p>
+    <div class="gate-q" id="gate-q">6 × 7 = ?</div>
+    <div class="gate-opts" id="gate-opts"></div>
+    <div class="gate-err" id="gate-err"></div>
+    <button class="btn btn-ghost" id="gate-cancel">取消</button>
+  </div>
+</div>
+
+<!-- 数据文本 -->
+<div class="modal" id="modal-data">
+  <div class="modal-card">
+    <h3>学习数据</h3>
+    <p class="hint">可直接截图，或复制文本发给老师 / AI 分析</p>
+    <textarea id="data-text" readonly></textarea>
+    <button class="btn btn-primary" id="btn-do-copy">复制全部</button>
+    <button class="btn btn-ghost" id="btn-close-data">关闭</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ 基础工具 ============ */
+  const $ = id => document.getElementById(id);
+  const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+  const store = {
+    get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+    set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  };
+  const plain = html => String(html).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  function dayKey(d){
+    const x = d || new Date();
+    return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  }
+
+  /* ============ 声音与朗读 ============ */
+  let soundOn = store.get('ykxj_sound', true);
+  let ac = null;
+  function beep(freq, dur, type, delay, vol){
+    if(!soundOn) return;
+    type = type || 'sine'; delay = delay || 0; vol = vol || .12;
+    try{
+      if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = freq;
+      o.connect(g); g.connect(ac.destination);
+      const t = ac.currentTime + delay;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + .012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur + .03);
+    }catch(e){}
+  }
+  const sfxRight = () => { beep(784,.13,'sine',0,.11); beep(988,.13,'sine',.09,.11); beep(1319,.2,'sine',.18,.1); };
+  const sfxWrong = () => { beep(196,.22,'sawtooth',0,.08); beep(147,.3,'sawtooth',.16,.07); };
+  const sfxFinish = () => { [523,659,784,1047].forEach((f,i)=>beep(f,.22,'sine',i*.12,.1)); };
+  const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+
+  function speak(text){
+    if(!soundOn || !text) return;
+    try{
+      if(window.AndroidTts && typeof window.AndroidTts.speak === 'function'){ window.AndroidTts.speak(text); return; }
+      if(!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = .88;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function stopSpeak(){
+    try{
+      if(window.AndroidTts && typeof window.AndroidTts.stop === 'function'){ window.AndroidTts.stop(); return; }
+      if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }catch(e){}
+  }
+
+  const soundBtn = $('btn-sound');
+  function paintSound(){ soundBtn.textContent = soundOn ? '🔊' : '🔇'; }
+  soundBtn.addEventListener('click', ()=>{
+    soundOn = !soundOn; store.set('ykxj_sound', soundOn); paintSound();
+    if(soundOn) beep(880,.08); else stopSpeak();
+  });
+  paintSound();
+
+  /* ============ 题库：语文（lv 1 基础 / lv 2 / lv 3 进阶） ============ */
+  const CN = [
+    // ---- lv1 看图识字 ----
+    {lv:1, ty:'看图识字', p:'<span class="pic">🌞</span>这是什么？', o:['日','月','山','水'], a:'日', t:'太阳就是“日”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🌙</span>这是什么？', o:['月','日','石','田'], a:'月', t:'月亮就是“月”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🔥</span>这是什么？', o:['火','水','木','土'], a:'火', t:'火苗就是“火”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">💧</span>这是什么？', o:['水','火','木','山'], a:'水', t:'水滴就是“水”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🌳</span>这是什么？', o:['木','火','水','山'], a:'木', t:'树木就是“木”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🐦</span>这是什么？', o:['鸟','鱼','马','牛'], a:'鸟', t:'小鸟就是“鸟”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🐟</span>这是什么？', o:['鱼','鸟','马','牛'], a:'鱼', t:'小鱼就是“鱼”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🐴</span>这是什么？', o:['马','牛','羊','鱼'], a:'马', t:'马儿就是“马”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🐮</span>这是什么？', o:['牛','马','羊','鸟'], a:'牛', t:'牛儿就是“牛”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🐑</span>这是什么？', o:['羊','牛','马','鱼'], a:'羊', t:'小羊就是“羊”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🌸</span>这是什么？', o:['花','草','树','叶'], a:'花', t:'花朵就是“花”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">⛰️</span>这是什么？', o:['山','水','石','田'], a:'山', t:'高山就是“山”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🚪</span>这是什么？', o:['门','口','日','目'], a:'门', t:'房门就是“门”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🚗</span>这是什么？', o:['车','马','鸟','鱼'], a:'车', t:'汽车就是“车”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">✋</span>这是什么？', o:['手','足','口','目'], a:'手', t:'手掌就是“手”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">👂</span>这是什么？', o:['耳','目','口','手'], a:'耳', t:'耳朵就是“耳”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">👄</span>这是什么？', o:['口','目','日','手'], a:'口', t:'嘴巴就是“口”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">🧍</span>这是什么？', o:['人','大','天','木'], a:'人', t:'站着的人就是“人”。', say:'看看这是什么，选出它的名字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">👨</span>他是谁？', o:['爸','妈','哥','弟'], a:'爸', t:'爸爸就是“爸”。', say:'他是谁？选出正确的字。'},
+    {lv:1, ty:'看图识字', p:'<span class="pic">👩</span>她是谁？', o:['妈','爸','姐','妹'], a:'妈', t:'妈妈就是“妈”。', say:'她是谁？选出正确的字。'},
+
+    // ---- lv1 拼音 ----
+    {lv:1, ty:'拼音', p:'<span class="pin">mā</span> 是哪个字？', o:['妈','马','麻','骂'], a:'妈', t:'“妈”读 mā，第一声，又平又长。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">shǒu</span> 是哪个字？', o:['手','收','瘦','受'], a:'手', t:'“手”读 shǒu，第三声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">huǒ</span> 是哪个字？', o:['火','和','河','喝'], a:'火', t:'“火”读 huǒ，第三声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">shuǐ</span> 是哪个字？', o:['水','睡','谁','岁'], a:'水', t:'“水”读 shuǐ，第三声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">niú</span> 是哪个字？', o:['牛','鸟','你','年'], a:'牛', t:'“牛”读 niú，第二声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">shān</span> 是哪个字？', o:['山','三','伞','扇'], a:'山', t:'“山”读 shān，第一声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">dà</span> 是哪个字？', o:['大','打','带','代'], a:'大', t:'“大”读 dà，第四声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">xiǎo</span> 是哪个字？', o:['小','少','笑','校'], a:'小', t:'“小”读 xiǎo，第三声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">tiān</span> 是哪个字？', o:['天','田','甜','填'], a:'天', t:'“天”读 tiān，第一声。', say:'看拼音，选出对应的字。'},
+    {lv:1, ty:'拼音', p:'<span class="pin">yuè</span> 是哪个字？', o:['月','雨','玉','鱼'], a:'月', t:'“月”读 yuè，第四声。', say:'看拼音，选出对应的字。'},
+
+    // ---- lv1 反义词 ----
+    {lv:1, ty:'反义词', p:'“大”的反义词是？', o:['小','多','高','长'], a:'小', t:'大 ↔ 小。', say:'“大”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“上”的反义词是？', o:['下','左','右','里'], a:'下', t:'上 ↔ 下。', say:'“上”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“多”的反义词是？', o:['少','大','高','长'], a:'少', t:'多 ↔ 少。', say:'“多”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“快”的反义词是？', o:['慢','早','轻','远'], a:'慢', t:'快 ↔ 慢。', say:'“快”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“高”的反义词是？', o:['矮','大','长','粗'], a:'矮', t:'高 ↔ 矮。', say:'“高”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“冷”的反义词是？', o:['热','暖','凉','冰'], a:'热', t:'冷 ↔ 热。', say:'“冷”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“前”的反义词是？', o:['后','左','上','中'], a:'后', t:'前 ↔ 后。', say:'“前”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“黑”的反义词是？', o:['白','红','灰','蓝'], a:'白', t:'黑 ↔ 白。', say:'“黑”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“开”的反义词是？', o:['关','停','走','坐'], a:'关', t:'开 ↔ 关。', say:'“开”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“里”的反义词是？', o:['外','上','下','边'], a:'外', t:'里 ↔ 外。', say:'“里”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“来”的反义词是？', o:['去','走','回','到'], a:'去', t:'来 ↔ 去。', say:'“来”的反义词是什么？'},
+    {lv:1, ty:'反义词', p:'“哭”的反义词是？', o:['笑','叫','说','唱'], a:'笑', t:'哭 ↔ 笑。', say:'“哭”的反义词是什么？'},
+
+    // ---- lv2 量词 ----
+    {lv:2, ty:'量词', p:'一（　）小鸟', o:['只','匹','头','条'], a:'只', t:'小鸟用“只”：一只小鸟。', say:'小鸟用什么量词？'},
+    {lv:2, ty:'量词', p:'一（　）马', o:['匹','只','头','条'], a:'匹', t:'马用“匹”：一匹马。', say:'马用什么量词？'},
+    {lv:2, ty:'量词', p:'一（　）鱼', o:['条','只','匹','朵'], a:'条', t:'鱼用“条”：一条鱼。', say:'鱼用什么量词？'},
+    {lv:2, ty:'量词', p:'一（　）牛', o:['头','只','条','匹'], a:'头', t:'牛用“头”：一头牛。', say:'牛用什么量词？'},
+    {lv:2, ty:'量词', p:'一（　）书', o:['本','张','把','朵'], a:'本', t:'书用“本”：一本书。', say:'书用什么量词？'},
+    {lv:2, ty:'量词', p:'一（　）花', o:['朵','本','把','条'], a:'朵', t:'花用“朵”：一朵花。', say:'花用什么量词？'},
+
+    // ---- lv2 笔画 ----
+    {lv:2, ty:'笔画', p:'“大”字有几笔？', o:['3 笔','2 笔','4 笔','5 笔'], a:'3 笔', t:'大：横、撇、捺，共 3 笔。', say:'“大”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“口”字有几笔？', o:['3 笔','2 笔','4 笔','5 笔'], a:'3 笔', t:'口：竖、横折、横，共 3 笔。', say:'“口”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“木”字有几笔？', o:['4 笔','3 笔','5 笔','6 笔'], a:'4 笔', t:'木：横、竖、撇、捺，共 4 笔。', say:'“木”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“人”字有几笔？', o:['2 笔','3 笔','4 笔','1 笔'], a:'2 笔', t:'人：撇、捺，共 2 笔。', say:'“人”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“山”字有几笔？', o:['3 笔','2 笔','4 笔','5 笔'], a:'3 笔', t:'山：竖、竖折、竖，共 3 笔。', say:'“山”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“天”字有几笔？', o:['4 笔','3 笔','5 笔','6 笔'], a:'4 笔', t:'天：横、横、撇、捺，共 4 笔。', say:'“天”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“日”字有几笔？', o:['4 笔','3 笔','5 笔','2 笔'], a:'4 笔', t:'日：竖、横折、横、横，共 4 笔。', say:'“日”字一共有几笔？'},
+    {lv:2, ty:'笔画', p:'“女”字有几笔？', o:['3 笔','2 笔','4 笔','5 笔'], a:'3 笔', t:'女：撇点、撇、横，共 3 笔。', say:'“女”字一共有几笔？'},
+
+    // ---- lv2 读音 ----
+    {lv:2, ty:'读音', p:'“花”读什么？', o:['huā','huá','huà','huǎ'], a:'huā', t:'“花”读 huā，第一声。', say:'“花”字读什么？'},
+    {lv:2, ty:'读音', p:'“上”读什么？', o:['shàng','shāng','shǎng','shàn'], a:'shàng', t:'“上”读 shàng，第四声。', say:'“上”字读什么？'},
+    {lv:2, ty:'读音', p:'“门”读什么？', o:['mén','mēn','mèn','měn'], a:'mén', t:'“门”读 mén，第二声。', say:'“门”字读什么？'},
+    {lv:2, ty:'读音', p:'“白”读什么？', o:['bái','bǎi','bài','bāi'], a:'bái', t:'“白”读 bái，第二声。', say:'“白”字读什么？'},
+
+    // ---- lv3 偏旁与归类 ----
+    {lv:3, ty:'偏旁', p:'哪个字有“三点水”？', o:['河','树','明','妈'], a:'河', t:'“河”左边是三点水氵，和水有关。', say:'哪个字有三点水？'},
+    {lv:3, ty:'偏旁', p:'哪个字有“木字旁”？', o:['树','江','明','妈'], a:'树', t:'“树”左边是木字旁，和树木有关。', say:'哪个字有木字旁？'},
+    {lv:3, ty:'偏旁', p:'哪个字有“口字旁”？', o:['吃','林','江','花'], a:'吃', t:'“吃”左边是口字旁，和嘴巴有关。', say:'哪个字有口字旁？'},
+    {lv:3, ty:'归类', p:'下面哪个不是水果？', o:['铅笔','苹果','香蕉','西瓜'], a:'铅笔', t:'苹果、香蕉、西瓜都是水果，铅笔是文具。', say:'下面哪个不是水果？'},
+    {lv:3, ty:'归类', p:'下面哪个不是动物？', o:['桌子','小猫','小狗','兔子'], a:'桌子', t:'小猫、小狗、兔子是动物，桌子是家具。', say:'下面哪个不是动物？'},
+    {lv:3, ty:'归类', p:'下面哪个不是交通工具？', o:['苹果','汽车','火车','飞机'], a:'苹果', t:'汽车、火车、飞机都能载人，苹果是水果。', say:'下面哪个不是交通工具？'}
+  ];
+
+  /* ============ 题库：数学（全部 10 以内） ============ */
+  function numOptions(ans){
+    const set = new Set([ans]);
+    let guard = 0;
+    while(set.size < 4 && guard++ < 200){
+      const d = [-3,-2,-1,1,2,3][ri(0,5)];
+      const v = ans + d;
+      if(v < 0 || v > 12) continue;
+      set.add(v);
+    }
+    while(set.size < 4) set.add(ri(0,12));
+    return shuffle([...set]).map(String);
+  }
+  function exprQ(text, ans, say, tip){
+    return { p:'<span class="expr">'+text+'</span>', o:numOptions(ans), a:String(ans), say, t:tip };
+  }
+
+  const MATH_GENS = [
+    // 加法（和 ≤10）
+    {lv:1, ty:'加法', make:()=>{
+      const a = ri(1,9), b = ri(1,10-a), s = a+b;
+      return exprQ(a+' + '+b+' = ?', s, a+' 加 '+b+' 等于几？', '先记住 '+a+'，再往后数 '+b+' 个，就是 '+s+'。');
+    }},
+    // 减法
+    {lv:1, ty:'减法', make:()=>{
+      const a = ri(2,10), b = ri(1,a);
+      return exprQ(a+' − '+b+' = ?', a-b, a+' 减 '+b+' 等于几？', '从 '+a+' 往前数 '+b+' 个，就是 '+(a-b)+'。');
+    }},
+    // 比大小
+    {lv:1, ty:'比大小', make:()=>{
+      const x = ri(1,10), y = ri(1,10);
+      const ans = x>y ? '>' : (x<y ? '<' : '=');
+      return { p:'<span class="expr">'+x+' ( ) '+y+'</span>', o:['>','<','='], a:ans,
+        say:x+' 和 '+y+' 比，中间填大于、小于还是等于？',
+        t:'开口朝大数：'+x+' '+ans+' '+y+'。' };
+    }},
+    // 数图形
+    {lv:1, ty:'数图形', make:()=>{
+      const pool = ['●','▲','■','★'];
+      const target = pool[ri(0,3)];
+      const total = ri(4,8);
+      const arr = [];
+      for(let i=0;i<total;i++) arr.push(pool[ri(0,3)]);
+      arr[ri(0,total-1)] = target;
+      arr[ri(0,total-1)] = target;
+      const count = arr.filter(s=>s===target).length;
+      return { p:'<span class="shapes">'+arr.join(' ')+'</span>有几个 <b>'+target+'</b>？',
+        o:numOptions(count), a:String(count), say:'数一数，有几个 '+(target==='●'?'圆形':target==='▲'?'三角形':target==='■'?'正方形':'星星')+'？',
+        t:'一个一个数，'+target+' 共有 '+count+' 个。' };
+    }},
+    // 填空（lv2）
+    {lv:2, ty:'填空', make:()=>{
+      const a = ri(1,8), b = ri(1,10-a), c = a+b;
+      return exprQ(a+' + ( ) = '+c, b, a+' 加几等于 '+c+'？', '想一想：'+c+' 减去 '+a+' 就是答案。');
+    }},
+    // 找规律（lv2）
+    {lv:2, ty:'找规律', make:()=>{
+      const s = ri(1,3), step = ri(1,2), ans = s + step*3;
+      if(ans > 10) return exprQ('1，2，3，？', 4, '找规律，下一个数是几？', '每次加 1，所以下一个是 4。');
+      return exprQ([s,s+step,s+step*2].join('，')+'，？', ans, '找规律，下一个数是几？', '每次加 '+step+'，所以下一个是 '+ans+'。');
+    }},
+    // 数的组成（lv2）
+    {lv:2, ty:'数的组成', make:()=>{
+      const a = ri(1,9), n = 10;
+      return exprQ('10 = '+a+' + ?', n-a, '10 可以分成 '+a+' 和几？', '10 里面有 '+a+' 和 '+(n-a)+'。');
+    }},
+    // 单双数（lv3）
+    {lv:3, ty:'单双数', make:()=>{
+      const even = ri(1,5)*2;
+      const set = new Set([even]);
+      while(set.size < 4){ const v = ri(1,10); if(v !== even) set.add(v); }
+      return { p:'下面哪个是<b>双数</b>？', o:shuffle([...set]).map(String), a:String(even),
+        say:'下面哪个是双数？', t:'两个两个正好分完的是双数，'+even+' 就是双数。' };
+    }}
+  ];
+
+  const MATH_STATIC = [
+    {lv:1, ty:'认图形', p:'下面哪个是圆形？', o:['●','▲','■','★'], a:'●', say:'下面哪个是圆形？', t:'圆圆的、没有角的是圆形。'},
+    {lv:1, ty:'认图形', p:'下面哪个是三角形？', o:['▲','■','●','★'], a:'▲', say:'下面哪个是三角形？', t:'三条边、三个角的是三角形。'},
+    {lv:1, ty:'认图形', p:'下面哪个是正方形？', o:['■','▲','●','★'], a:'■', say:'下面哪个是正方形？', t:'四条边一样长的是正方形。'},
+    {lv:2, ty:'数序', p:'5 后面接着数是几？', o:['6','4','7','3'], a:'6', say:'5 后面接着数是几？', t:'数数：5 的后面是 6。'},
+    {lv:2, ty:'数序', p:'9 的前面一个数是几？', o:['8','10','7','6'], a:'8', say:'9 的前面一个数是几？', t:'往前数一个：9 的前面是 8。'}
+  ];
+
+  /* ============ 出题 ============ */
+  function makeQ(q, cat, ty){
+    const opts = q.o.map(text => ({ text, ok: text === q.a }));
+    shuffle(opts);
+    return {
+      p: q.p, opts, ansIdx: opts.findIndex(x => x.ok),
+      tip: q.t, say: q.say || plain(q.p), cat, type: ty
+    };
+  }
+
+  function buildQuestions(mode, level){
+    const list = [];
+    const cnPool = shuffle(CN.filter(q => q.lv <= level));
+    const mathPool = MATH_GENS.filter(g => g.lv <= level);
+    const mathStaticPool = MATH_STATIC.filter(q => q.lv <= level);
+
+    function addChinese(){
+      let q = cnPool.pop();
+      let guard = 0;
+      while(!q && guard++ < 5) q = CN.filter(x => x.lv <= level)[ri(0, Math.max(0, CN.filter(x=>x.lv<=level).length-1))];
+      if(!q) return;
+      const m = makeQ(q, 'chinese', q.ty);
+      if(list.some(x => x.p === m.p)) return addChinese();
+      list.push(m);
+    }
+    function addMath(){
+      let raw, ty, guard = 0;
+      do{
+        if(Math.random() < .16 && mathStaticPool.length){
+          raw = mathStaticPool[ri(0, mathStaticPool.length-1)];
+          ty = raw.ty;
+        }else{
+          const g = mathPool[ri(0, mathPool.length-1)];
+          raw = g.make();
+          ty = g.ty;
+        }
+      }while(list.some(x => x.p === raw.p) && guard++ < 50);
+      list.push(makeQ(raw, 'math', ty));
+    }
+
+    if(mode === 'chinese'){ for(let i=0;i<10;i++) addChinese(); }
+    else if(mode === 'math'){ for(let i=0;i<10;i++) addMath(); }
+    else{
+      for(let i=0;i<10;i++){ (i % 2 === 0) ? addChinese() : addMath(); }
+      shuffle(list);
+    }
+    return list;
+  }
+
+  /* ============ 数据统计 ============ */
+  const DATA_KEY = 'ykxj_data_v1';
+  function loadData(){
+    const d = store.get(DATA_KEY, null);
+    if(!d || typeof d !== 'object') return { total:0, correct:0, sec:0, byCat:{}, byType:{}, days:{}, wrong:[] };
+    d.byCat = d.byCat || {}; d.byType = d.byType || {}; d.days = d.days || {}; d.wrong = d.wrong || [];
+    d.total = d.total || 0; d.correct = d.correct || 0; d.sec = d.sec || 0;
+    return d;
+  }
+  function recordAnswer(q, ok, yourText, seconds){
+    const d = loadData();
+    d.total++; if(ok) d.correct++;
+    const bump = (obj, k) => { obj[k] = obj[k] || { t:0, c:0 }; obj[k].t++; if(ok) obj[k].c++; };
+    bump(d.byCat, q.cat);
+    bump(d.byType, q.type);
+    bump(d.days, dayKey());
+    d.sec += Math.max(0, Math.min(60, Math.round(seconds || 0)));
+    if(!ok){
+      d.wrong.unshift({ ty:q.type, cat:q.cat, q:plain(q.p), your:yourText, right:q.opts[q.ansIdx].text, ts:Date.now() });
+      d.wrong = d.wrong.slice(0, 30);
+    }
+    store.set(DATA_KEY, d);
+  }
+
+  /* ============ 状态 ============ */
+  const state = { mode:'mixed', level:1, qs:[], i:0, score:0, combo:0, maxCombo:0, correct:0, locked:false, qStart:0 };
+
+  const screens = { home:$('screen-home'), game:$('screen-game'), result:$('screen-result'), parent:$('screen-parent') };
+  function show(name){
+    Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+    if(name !== 'game') stopSpeak();
+  }
+
+  const bestKey = mode => 'ykxj_best2_' + mode;
+  const levelKey = mode => 'ykxj_lv2_' + mode;
+
+  function paintHome(){
+    ['chinese','math','mixed'].forEach(mode=>{
+      const b = store.get(bestKey(mode), 0);
+      const lv = store.get(levelKey(mode), 1);
+      $('best-' + mode).textContent = b > 0 ? ('第' + lv + '关 · 最高 ' + b + ' 分') : '最高 0 分';
+    });
+  }
+  paintHome();
+
+  /* ============ 游戏流程 ============ */
+  const progressFill = $('progress-fill');
+  const scoreVal = $('score-val');
+  const qBadge = $('q-badge');
+  const qPrompt = $('q-prompt');
+  const optionsEl = $('options');
+  const toastEl = $('toast');
+
+  let toastTimer = null, nextTimer = null, sayTimer = null;
+
+  function startGame(mode){
+    state.mode = mode;
+    state.level = store.get(levelKey(mode), 1);
+    state.qs = buildQuestions(mode, state.level);
+    state.i = 0; state.score = 0; state.combo = 0;
+    state.maxCombo = 0; state.correct = 0; state.locked = false;
+    scoreVal.textContent = '0';
+    hideToast();
+    show('game');
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    clearTimeout(nextTimer);
+    state.locked = false;
+    const q = state.qs[state.i];
+    if(!q){ endRound(); return; }
+
+    qBadge.textContent = q.cat === 'chinese' ? '语文' : '数学';
+    qBadge.className = 'q-badge ' + q.cat;
+    qPrompt.innerHTML = q.p;
+    qPrompt.style.animation = 'none';
+    void qPrompt.offsetWidth;
+    qPrompt.style.animation = '';
+    progressFill.style.width = (state.i / state.qs.length * 100) + '%';
+
+    optionsEl.innerHTML = '';
+    optionsEl.className = 'options';
+    const allShort = q.opts.every(o => o.text.length <= 2);
+    if(q.opts.length === 3 && allShort) optionsEl.classList.add('row3');
+
+    q.opts.forEach((o, idx)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = o.text;
+      b.addEventListener('click', ()=> choose(idx, b));
+      optionsEl.appendChild(b);
+    });
+
+    state.qStart = Date.now();
+    clearTimeout(sayTimer);
+    const readOpts = q.cat === 'chinese' && q.type !== '读音';
+    const text = q.say + (readOpts ? ('。选项：' + q.opts.map(o=>o.text).join('、')) : '');
+    sayTimer = setTimeout(()=> speak(text), 280);
+  }
+
+  function choose(idx, btn){
+    if(state.locked) return;
+    state.locked = true;
+    const q = state.qs[state.i];
+    const buttons = [...optionsEl.children];
+    const ok = idx === q.ansIdx;
+
+    buttons.forEach((b, i)=>{
+      b.disabled = true;
+      if(i === q.ansIdx) b.classList.add('correct');
+      else if(i === idx) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+
+    stopSpeak();
+    const seconds = (Date.now() - state.qStart) / 1000;
+    recordAnswer(q, ok, q.opts[idx].text, seconds);
+
+    if(ok){
+      state.correct++;
+      state.combo++;
+      state.maxCombo = Math.max(state.maxCombo, state.combo);
+      state.score += 10 + Math.min(state.combo, 5) * 2;
+      scoreVal.textContent = state.score;
+      sfxRight(); buzz(12); confetti();
+      const praise = ['太棒了！','答对啦！','真聪明！','厉害！','继续保持！'];
+      showToast(true, praise[ri(0, praise.length-1)] + (state.combo >= 3 ? (' 连击 ×' + state.combo) : ''), q.tip);
+    }else{
+      state.combo = 0;
+      sfxWrong(); buzz([20,40,20]);
+      showToast(false, '答错了，正确答案是 ' + q.opts[q.ansIdx].text, q.tip);
+    }
+
+    nextTimer = setTimeout(nextQuestion, ok ? 1100 : 2600);
+  }
+
+  function nextQuestion(){
+    hideToast();
+    state.i++;
+    if(state.i >= state.qs.length){ endRound(); return; }
+    renderQuestion();
+  }
+
+  function showToast(ok, title, tip){
+    toastEl.className = 'toast show ' + (ok ? 'ok' : 'no');
+    toastEl.innerHTML = '<b>' + title + '</b>' + (tip ? tip : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, ok ? 1000 : 2400);
+  }
+  function hideToast(){ toastEl.classList.remove('show'); clearTimeout(toastTimer); }
+
+  function confetti(){
+    const colors = ['#ff8fab','#ffd166','#7ee0c0','#8ab4ff','#c9a7ff','#ffa94d'];
+    for(let i=0;i<16;i++){
+      const d = document.createElement('div');
+      d.className = 'confetti';
+      d.style.left = (32 + Math.random()*36) + 'vw';
+      d.style.top = (38 + Math.random()*10) + 'vh';
+      d.style.background = colors[i % colors.length];
+      d.style.animationDelay = (Math.random()*.15) + 's';
+      d.style.setProperty('--tx', (Math.random()*180 - 90) + 'px');
+      d.style.setProperty('--rot', (Math.random()*720 - 360) + 'deg');
+      document.body.appendChild(d);
+      setTimeout(()=> d.remove(), 1500);
+    }
+  }
+
+  function endRound(){
+    hideToast();
+    progressFill.style.width = '100%';
+    sfxFinish();
+
+    const c = state.correct, total = state.qs.length;
+    const stars = c >= total ? 3 : (c >= Math.ceil(total*0.8) ? 2 : (c >= Math.ceil(total*0.6) ? 1 : 0));
+
+    const best = store.get(bestKey(state.mode), 0);
+    if(state.score > best) store.set(bestKey(state.mode), state.score);
+
+    const passed = c >= Math.ceil(total*0.8);
+    if(passed){
+      const lv = store.get(levelKey(state.mode), 1);
+      if(state.level >= lv) store.set(levelKey(state.mode), state.level + 1);
+    }
+
+    $('result-stars').innerHTML = [0,1,2].map(i=> '<span class="' + (i < stars ? '' : 'off') + '">★</span>').join('');
+    $('result-title').textContent = ['再来一次吧','不错哦','很厉害！','完美通关！'][stars];
+    $('result-desc').textContent = [
+      '别灰心，多玩几次就熟练啦～',
+      '已经掌握一大半了，再练一关更稳！',
+      '只差一点点就满星，继续加油！',
+      '全部答对，你已经是小达人啦！'
+    ][stars];
+
+    $('stat-correct').textContent = c + '/' + total;
+    $('stat-combo').textContent = state.maxCombo;
+    $('stat-score').textContent = state.score;
+
+    const btnAgain = $('btn-again');
+    btnAgain.textContent = passed ? ('进入第 ' + (state.level + 1) + ' 关') : '再试一次';
+    btnAgain.onclick = ()=> startGame(state.mode);
+
+    show('result');
+    paintHome();
+  }
+
+  /* ============ 家长模式 ============ */
+  const modalGate = $('modal-gate');
+  const modalData = $('modal-data');
+  const gateQ = $('gate-q');
+  const gateOpts = $('gate-opts');
+  const gateErr = $('gate-err');
+  let gateAnswer = 0;
+
+  function newGate(){
+    const a = ri(4,9), b = ri(4,9);
+    gateAnswer = a * b;
+    gateQ.textContent = a + ' × ' + b + ' = ?';
+    const set = new Set([gateAnswer]);
+    while(set.size < 4){ const v = gateAnswer + ri(-12,12); if(v > 0) set.add(v); }
+    gateOpts.innerHTML = '';
+    shuffle([...set]).forEach(v=>{
+      const b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.textContent = v;
+      b2.addEventListener('click', ()=>{
+        if(v === gateAnswer){ closeGate(); openParent(); }
+        else{
+          gateErr.textContent = '答案不对，请再试一次';
+          $('gate-card').style.animation = 'none';
+          void $('gate-card').offsetWidth;
+          $('gate-card').style.animation = 'shake .34s ease';
+          setTimeout(()=>{ gateErr.textContent = ''; newGate(); }, 500);
+        }
+      });
+      gateOpts.appendChild(b2);
+    });
+    gateErr.textContent = '';
+  }
+  function openGate(){ newGate(); modalGate.classList.add('show'); }
+  function closeGate(){ modalGate.classList.remove('show'); }
+  $('btn-parent').addEventListener('click', openGate);
+  $('gate-cancel').addEventListener('click', closeGate);
+  modalGate.addEventListener('click', e => { if(e.target === modalGate) closeGate(); });
+
+  function openParent(){
+    renderParent();
+    show('parent');
+    $('parent-body').scrollTop = 0;
+  }
+  $('btn-parent-back').addEventListener('click', ()=>{ show('home'); paintHome(); });
+
+  function rate(o){ return o && o.t ? Math.round(o.c / o.t * 100) : 0; }
+
+  function renderParent(){
+    const d = loadData();
+    const body = $('parent-body');
+    const acc = d.total ? Math.round(d.correct / d.total * 100) : 0;
+    const minutes = Math.round(d.sec / 60);
+
+    const kpiHTML = '<div class="p-card"><div class="p-title">学习概览</div><div class="kpis">'
+      + '<div class="kpi"><b>' + d.total + '</b><span>累计答题（道）</span></div>'
+      + '<div class="kpi"><b>' + acc + '%</b><span>总正确率</span></div>'
+      + '<div class="kpi"><b>' + (d.sec < 60 ? '<1' : minutes) + '</b><span>练习时长（分钟）</span></div>'
+      + '<div class="kpi"><b>' + Object.keys(d.days).length + '</b><span>累计练习天数</span></div>'
+      + '</div></div>';
+
+    const subRow = (label, o) => {
+      const r = rate(o);
+      return '<div class="bar-row"><div class="bar-head"><span>' + label + ' <em>（' + (o ? o.t : 0) + ' 题）</em></span><span>' + r + '%</span></div>'
+        + '<div class="bar ' + (r < 60 ? 'low' : '') + '"><i style="width:' + r + '%"></i></div></div>';
+    };
+    const subHTML = '<div class="p-card"><div class="p-title">分科目正确率</div>'
+      + subRow('语文', d.byCat.chinese) + subRow('数学', d.byCat.math) + '</div>';
+
+    const types = Object.keys(d.byType)
+      .map(k => ({ k, ...d.byType[k], r: rate(d.byType[k]) }))
+      .filter(x => x.t >= 3)
+      .sort((x,y)=> x.r - y.r);
+    const weak = types.filter(x => x.r < 80).slice(0, 5);
+    const weakHTML = '<div class="p-card"><div class="p-title">需要加强（正确率 80% 以下）</div>'
+      + (weak.length
+          ? weak.map(x => '<div class="bar-row"><div class="bar-head"><span>' + x.k + ' <em>（' + x.t + ' 题）</em></span><span>' + x.r + '%</span></div><div class="bar low"><i style="width:' + x.r + '%"></i></div></div>').join('')
+          : '<div class="empty">数据还不够，多练几关再看</div>')
+      + '</div>';
+
+    // 近 7 天
+    const days = [];
+    for(let i=6;i>=0;i--){
+      const dt = new Date(); dt.setDate(dt.getDate() - i);
+      const k = dayKey(dt);
+      days.push({ k, label: (dt.getMonth()+1) + '/' + dt.getDate(), v: d.days[k] || { t:0, c:0 } });
+    }
+    const maxT = Math.max(1, ...days.map(x=>x.v.t));
+    const weekHTML = '<div class="p-card"><div class="p-title">最近 7 天练习量</div><div class="week">'
+      + days.map(x => '<div><i style="height:' + Math.max(3, Math.round(x.v.t / maxT * 68)) + 'px"></i>' + x.label + '</div>').join('')
+      + '</div></div>';
+
+    const wrongs = d.wrong.slice(0, 12);
+    const wrongHTML = '<div class="p-card"><div class="p-title">最近错题（' + d.wrong.length + ' 条记录）</div>'
+      + (wrongs.length
+          ? wrongs.map(w => '<div class="wrong-item"><span class="tag">' + w.ty + '</span>'
+              + w.q + '<br>孩子选 <em>' + w.your + '</em>，正确 <s>' + w.right + '</s></div>').join('')
+          : '<div class="empty">还没有错题，真棒！</div>')
+      + '</div>';
+
+    const actions = '<div class="p-actions">'
+      + '<button class="btn btn-ghost" id="btn-clear">清空数据</button>'
+      + '<button class="btn btn-ghost" id="btn-open-copy">复制数据</button>'
+      + '</div>';
+
+    body.innerHTML = kpiHTML + subHTML + weakHTML + weekHTML + wrongHTML + actions;
+
+    // 清空（两次确认，避免误触）
+    let clearArmed = false, clearTimer = null;
+    const btnClear = $('btn-clear');
+    btnClear.addEventListener('click', ()=>{
+      if(!clearArmed){
+        clearArmed = true;
+        btnClear.textContent = '再点一次确认清空';
+        btnClear.style.color = '#e04141';
+        clearTimer = setTimeout(()=>{
+          clearArmed = false;
+          btnClear.textContent = '清空数据';
+          btnClear.style.color = '';
+        }, 4000);
+      }else{
+        clearTimeout(clearTimer);
+        store.set(DATA_KEY, { total:0, correct:0, sec:0, byCat:{}, byType:{}, days:{}, wrong:[] });
+        renderParent();
+      }
+    });
+    $('btn-open-copy').addEventListener('click', openData);
+  }
+
+  function buildDataText(){
+    const d = loadData();
+    const acc = d.total ? Math.round(d.correct / d.total * 100) : 0;
+    const minutes = Math.round(d.sec / 60);
+    const lines = [];
+    lines.push('【幼小衔接大冒险 · 学习数据】');
+    lines.push('导出时间：' + new Date().toLocaleString('zh-CN'));
+    lines.push('累计答题：' + d.total + ' 道，答对 ' + d.correct + ' 道（' + acc + '%）');
+    lines.push('练习时长：' + (d.sec < 60 ? '不到 1 分钟' : '约 ' + minutes + ' 分钟'));
+    lines.push('练习天数：' + Object.keys(d.days).length + ' 天');
+    lines.push('');
+    lines.push('— 分科目 —');
+    ['chinese','math'].forEach(k=>{
+      const o = d.byCat[k];
+      if(o && o.t) lines.push((k === 'chinese' ? '语文' : '数学') + '：' + o.t + ' 题，正确率 ' + rate(o) + '%');
+    });
+    lines.push('');
+    lines.push('— 分题型 —');
+    Object.keys(d.byType).forEach(k=>{
+      const o = d.byType[k];
+      if(o && o.t) lines.push(k + '：' + o.t + ' 题，正确率 ' + rate(o) + '%');
+    });
+    lines.push('');
+    lines.push('— 最近 7 天 —');
+    for(let i=6;i>=0;i--){
+      const dt = new Date(); dt.setDate(dt.getDate() - i);
+      const k = dayKey(dt), v = d.days[k];
+      lines.push((dt.getMonth()+1) + '/' + dt.getDate() + '：' + (v ? (v.t + ' 题，正确 ' + v.c + ' 题') : '未练习'));
+    }
+    if(d.wrong.length){
+      lines.push('');
+      lines.push('— 错题（最近 ' + Math.min(15, d.wrong.length) + ' 条）—');
+      d.wrong.slice(0,15).forEach((w,i)=>{
+        lines.push((i+1) + '. [' + w.ty + '] ' + w.q + ' | 孩子选：' + w.your + '，正确：' + w.right);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  function openData(){
+    $('data-text').value = buildDataText();
+    modalData.classList.add('show');
+    setTimeout(()=>{ $('data-text').focus(); $('data-text').select(); }, 60);
+  }
+  $('btn-parent-copy').addEventListener('click', openData);
+  $('btn-close-data').addEventListener('click', ()=> modalData.classList.remove('show'));
+  modalData.addEventListener('click', e => { if(e.target === modalData) modalData.classList.remove('show'); });
+  $('btn-do-copy').addEventListener('click', ()=>{
+    const ta = $('data-text');
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    if(!ok && navigator.clipboard){ navigator.clipboard.writeText(ta.value).catch(()=>{}); }
+    showToast(true, '已复制', '可以直接粘贴发给老师或 AI 分析。');
+  });
+
+  /* ============ 事件绑定 ============ */
+  document.querySelectorAll('.mode-card').forEach(card=>{
+    card.addEventListener('click', ()=> startGame(card.dataset.mode));
+  });
+  $('btn-back').addEventListener('click', ()=>{
+    clearTimeout(nextTimer); hideToast(); stopSpeak();
+    show('home'); paintHome();
+  });
+  $('btn-home').addEventListener('click', ()=>{ show('home'); paintHome(); });
+
+  // 键盘 1-4 作答，方便电脑上试玩
+  document.addEventListener('keydown', (e)=>{
+    if(!screens.game.classList.contains('active') || state.locked) return;
+    const n = parseInt(e.key, 10);
+    if(n >= 1 && n <= optionsEl.children.length) optionsEl.children[n-1].click();
+  });
+})();
+</script>
+</body>
+</html>

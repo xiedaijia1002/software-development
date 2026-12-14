@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML预览编辑器</title>
+    <link rel="manifest" href="data:application/manifest+json,{
+        "name":"HTML预览编辑器",
+        "short_name":"HTML编辑器",
+        "start_url":".",
+        "display":"standalone",
+        "background_color":"#0f172a",
+        "theme_color":"#3b82f6",
+        "icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iIzNiODJmNiIvPjx0ZXh0IHg9IjEyOCIgeT0iMTQwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIwIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+PCEtLS08L3RleHQ+PC9zdmc+","sizes":"192x192","type":"image/svg+xml"}]
+    }">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background 0.2s;
+        }
+        body.light{
+            background-color:#f8fafc;
+            color:#1e293b;
+        }
+
+        .header {
+            padding: 12px 16px;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            z-index:10;
+        }
+        body.light .header{
+            background-color:#ffffff;
+            border-bottom:1px solid #e2e8f0;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: auto;
+            white-space: nowrap;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+        }
+        .btn-toggle{
+            background:#475569;color:#fff;
+        }
+        .btn-toggle.active{
+            background:#10b981;
+        }
+
+        .file-input-wrap {
+            position: relative;
+        }
+        #fileInput {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .main-container{
+            flex:1;
+            overflow:hidden;
+        }
+
+        #codeArea {
+            width: 100%;
+            height:100%;
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: none;
+            padding: 12px;
+            resize: none;
+            font-family: "Consolas", monospace;
+            font-size: 13px;
+            outline: none;
+        }
+        body.light #codeArea{
+            background:#ffffff;color:#1e293b;
+        }
+
+        .status-bar{
+            padding:6px 12px;background:#1e293b;font-size:12px;color:#94a3b8;
+            display:flex;justify-content:space-between;
+        }
+        body.light .status-bar{
+            background:#ffffff;color:#64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">HTML预览编辑器</div>
+        <div class="btn-group">
+            <div class="file-input-wrap">
+                <button class="btn-primary" id="loadBtn">📂打开本地HTML</button>
+                <input type="file" id="fileInput" accept=".html,.htm">
+            </div>
+            <button class="btn-primary" id="fullscreenBtn">⛶全屏预览</button>
+            <button class="btn-primary" id="formatBtn">✨格式化</button>
+            <button class="btn-danger" id="clearBtn">🗑️清空</button>
+            <button class="btn-success" id="exportBtn">💾导出保存</button>
+            <button class="btn-toggle" id="themeBtn">🌙暗色</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <textarea id="codeArea" placeholder="粘贴你的html"></textarea>
+    </div>
+
+    <div class="status-bar">
+        <div id="statusText">就绪</div>
+        <div id="charCount">字符：0</div>
+    </div>
+
+    <script>
+        const codeArea = document.getElementById('codeArea');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const fileInput = document.getElementById('fileInput');
+        const loadBtn = document.getElementById('loadBtn');
+        const themeBtn = document.getElementById('themeBtn');
+        const formatBtn = document.getElementById('formatBtn');
+        const statusText = document.getElementById('statusText');
+        const charCount = document.getElementById('charCount');
+
+        // ==========全屏预览逻辑==========
+        // 不依赖浏览器 Fullscreen API，直接铺满一层，退出按钮常驻
+        fullscreenBtn.addEventListener('click', ()=>{
+            const html = codeArea.value;
+            if(!html.trim()){ alert("代码为空，没有可预览的内容"); return; }
+            const old = document.getElementById('fsOverlay');
+            if(old) old.remove();
+
+            const ov = document.createElement('div');
+            ov.id = 'fsOverlay';
+            ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#000;';
+
+            const fr = document.createElement('iframe');
+            fr.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups allow-same-origin');
+            fr.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
+            fr.srcdoc = html;
+
+            const close = document.createElement('button');
+            close.innerText = '✕ 退出全屏';
+            close.style.cssText = 'position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10000;padding:9px 16px;border-radius:20px;border:0;background:rgba(59,130,246,.92);color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4);';
+            close.onclick = ()=>{ ov.remove(); statusText.innerText = "就绪"; };
+
+            ov.appendChild(fr);
+            ov.appendChild(close);
+            document.body.appendChild(ov);
+            statusText.innerText = "已进入全屏预览";
+        });
+        // ====================================
+
+        //清空
+        clearBtn.addEventListener('click', () => {
+            codeArea.value = '';
+            updateStatus();
+        });
+
+        //导出保存：点取消不保存
+        exportBtn.addEventListener('click', () => {
+            const code = codeArea.value;
+            if (!code.trim()) {
+                alert("代码为空，无法导出");
+                return;
+            }
+            const fname = prompt("输入保存文件名", "output");
+            if(fname === null) return;
+            if(window.AndroidSave && AndroidSave.saveFile){
+                AndroidSave.saveFile(fname + ".html", code);
+                statusText.innerText = `已导出 ${fname}.html`;
+                return;
+            }
+            // 在线玩（浏览器/网页模式）没有原生保存接口：先试剪贴板，再退化成手动复制
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(code).then(function(){
+                    statusText.innerText = `已复制 ${fname}.html 的代码到剪贴板`;
+                    alert(`已复制「${fname}.html」的代码。\n在线玩模式没有文件系统，把代码粘贴到任意文本编辑器、存成 .html 即可。`);
+                }).catch(function(){ showCopySheet(fname, code); });
+                return;
+            }
+            showCopySheet(fname, code);
+        });
+
+        // 兜底：全屏弹层里给一份可长按复制的代码
+        function showCopySheet(fname, code) {
+            var old = document.getElementById('copySheet');
+            if (old) old.remove();
+            var ov = document.createElement('div');
+            ov.id = 'copySheet';
+            ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9998;background:rgba(2,6,23,.94);display:flex;flex-direction:column;padding:14px;';
+            var tip = document.createElement('div');
+            tip.style.cssText = 'color:#e2e8f0;font-size:13px;line-height:1.6;margin-bottom:10px;';
+            tip.innerText = '在线玩模式没有文件系统：下面全选后长按「复制」，粘贴到文本编辑器存成 ' + fname + '.html 即可。';
+            var ta = document.createElement('textarea');
+            ta.value = code;
+            ta.style.cssText = 'flex:1;width:100%;background:#0b1220;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;';
+            var bar = document.createElement('div');
+            bar.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
+            var copy = document.createElement('button');
+            copy.innerText = '复制全部代码';
+            copy.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:#3b82f6;color:#fff;font-size:15px;';
+            copy.onclick = function(){
+                ta.focus(); ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+                if (!ok && navigator.clipboard) {
+                    navigator.clipboard.writeText(code).then(function(){ statusText.innerText='已复制'; }).catch(function(){});
+                    ok = true;
+                }
+                copy.innerText = ok ? '已复制 ✓' : '请长按文本框手动复制';
+            };
+            var close = document.createElement('button');
+            close.innerText = '关闭';
+            close.style.cssText = 'padding:12px 18px;border:0;border-radius:12px;background:rgba(148,163,184,.25);color:#e2e8f0;font-size:15px;';
+            close.onclick = function(){ ov.remove(); };
+            bar.appendChild(copy); bar.appendChild(close);
+            ov.appendChild(tip); ov.appendChild(ta); ov.appendChild(bar);
+            document.body.appendChild(ov);
+            ta.focus(); ta.select();
+        }
+
+        //打开本地html文件
+        loadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                codeArea.value = ev.target.result;
+                statusText.innerText = `已加载文件：${file.name}`;
+                updateStatus();
+            };
+            reader.readAsText(file);
+            fileInput.value = '';
+        });
+
+        //tab缩进支持
+        codeArea.addEventListener('keydown',e=>{
+            if(e.key === 'Tab'){
+                e.preventDefault();
+                const start = codeArea.selectionStart;
+                const end = codeArea.selectionEnd;
+                codeArea.value = codeArea.value.substring(0,start)+"  "+codeArea.value.substring(end);
+                codeArea.selectionStart = codeArea.selectionEnd = start+2;
+            }
+            //Ctrl+S保存
+            if(e.ctrlKey && e.key.toLowerCase()==='s'){
+                e.preventDefault();
+                exportBtn.click();
+            }
+        })
+
+        //主题切换
+        themeBtn.addEventListener('click',()=>{
+            document.body.classList.toggle('light');
+            themeBtn.innerText = document.body.classList.contains('light') ? "🌙暗色" : "☀️亮色";
+        })
+
+        //简单格式化HTML
+        formatBtn.addEventListener('click',()=>{
+            try{
+                const html = codeArea.value;
+                const doc = new DOMParser().parseFromString(html,"text/html");
+                const serializer = new XMLSerializer();
+                let formatted = serializer.serializeToString(doc);
+                formatted = formatted.replace(/></g,">\n<");
+                codeArea.value = formatted;
+                statusText.innerText = "代码已格式化";
+                updateStatus();
+            }catch(err){
+                alert("格式化失败，HTML语法有错误");
+            }
+        })
+
+        //更新状态栏
+        function updateStatus(){
+            charCount.innerText = `字符：${codeArea.value.length}`;
+        }
+
+        updateStatus();
+    </script>
+</body>
+</html>

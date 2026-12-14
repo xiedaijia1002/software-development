@@ -945,12 +945,15 @@ function closeSheet(){
 
 /* ---------------- 在线玩清单 ---------------- */
 /* 同一个发行版里挂 .dat 或 .html 就算有网页版，版本号跟 tag 走，和 APK 永远对齐 */
+/* release 附件一律强制下载，点了只会存文件；真正能玩的是 Pages 上的同名 .html */
+var PAGES_PLAY='https://xiedaijia1002.github.io/software-development/play/';
+function playUrlOf(name){
+  return PAGES_PLAY + String(name||'').replace(/\.(dat|html?)$/i,'') + '.html';
+}
 function datOf(rel){
   var a=rel.assets||[], i, n='';
-  /* 先认 .dat（老约定，优先） */
-  for(i=0;i<a.length;i++){ n=a[i].name||''; if(/\.dat$/i.test(n)) return a[i].browser_download_url }
-  /* 再认 .html / .htm（单文件网页） */
-  for(i=0;i<a.length;i++){ n=a[i].name||''; if(/\.html?$/i.test(n)) return a[i].browser_download_url }
+  for(i=0;i<a.length;i++){ n=a[i].name||''; if(/\.dat$/i.test(n)) return playUrlOf(n) }
+  for(i=0;i<a.length;i++){ n=a[i].name||''; if(/\.html?$/i.test(n)) return playUrlOf(n) }
   return '';
 }
 function buildWebFromRel(){

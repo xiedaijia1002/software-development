@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6B8AFE">
+<title>叠了个叠</title>
+<style>
+/* 严格对应 APK colors.xml + MainActivity.buildUI() + GameView.onDraw() */
+:root{--colorPrimary:#6B8AFE;--colorPrimaryDark:#4A6BD8;--bg:#F3F6FF;--text_main:#2B2F3A;--text_secondary:#8A90A0;--slot_bg:#E4EAF6}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);touch-action:none;max-width:720px;margin:0 auto;display:flex;flex-direction:column}
+/* 顶部栏：padding 16,12,12,8dp */
+.top{display:flex;align-items:center;padding:8px 12px 8px 16px}
+.top .lv{font-size:19px;font-weight:700;color:var(--text_main);flex:1}
+.top .rem{font-size:13px;color:var(--text_secondary);margin-right:10px}
+.top .mute{width:40px;height:40px;border:1px solid #ccc;background:#f4f4f4;border-radius:4px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* 游戏区：GameView flex weight 1 */
+#board{flex:1;position:relative;width:100%;overflow:hidden}
+/* 方块：纯色圆角 + 深色立体下沿 + emoji，被遮挡盖 0x55000000 */
+.tile{position:absolute;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1}
+.tile .face{position:absolute;inset:2px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.tile .base{position:absolute;left:4px;right:4px;bottom:2px;height:7px;border-radius:6px;opacity:.9}
+.tile .em{position:relative;z-index:2;color:#fff;line-height:1}
+.tile.covered .face{background-color:rgba(0,0,0,.33)!important}
+.tile.fly{z-index:999;transition:left .2s ease,top .2s ease;pointer-events:none}
+/* 槽位：7个圆角 slot_bg */
+.slots{position:absolute;display:flex;gap:6px;z-index:3}
+.slot{background:var(--slot_bg);border-radius:10px}
+.slot .tile{position:relative}
+/* 道具栏：padding 8,8,8,14dp, 按钮96x42dp 蓝底白字 */
+.tools{display:flex;justify-content:center;padding:8px 8px 14px;background:var(--bg);z-index:4}
+.tools button{width:96px;height:42px;margin:0 6px;background:var(--colorPrimary);color:#fff;border:none;border-radius:4px;font-size:14px;cursor:pointer}
+.tools button:active{background:var(--colorPrimaryDark)}
+.tools button:disabled{opacity:.45}
+/* AlertDialog */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.mask.show{display:flex}
+.dlg{background:#fff;border-radius:6px;width:100%;max-width:340px;padding:20px 24px;text-align:center}
+.dlg h2{font-size:20px;color:var(--text_main);margin-bottom:14px}
+.dlg p{font-size:15px;color:var(--text_main);line-height:1.6;margin-bottom:20px}
+.dlg .acts{display:flex;gap:10px}
+.dlg .acts button{flex:1;padding:11px;border:none;border-radius:4px;font-size:14px;cursor:pointer;background:transparent;color:var(--colorPrimary)}
+.dlg .acts button.primary{background:var(--colorPrimary);color:#fff}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;padding:12px 20px;border-radius:6px;font-size:15px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<!-- 无首页：APK onCreate 直接进游戏 -->
+<div class="top">
+  <div class="lv" id="tvLevel">叠了个叠 · 第 1 关</div>
+  <div class="rem" id="tvRemaining">剩余 0</div>
+  <button class="mute" id="btnMute" onclick="toggleMute()" title="声音">🔊</button>
+</div>
+
+<div id="board">
+  <div class="slots" id="slots"></div>
+</div>
+
+<div class="tools">
+  <button id="btnShuffle" onclick="useTool('shuffle')">洗牌</button>
+  <button id="btnUndo" onclick="useTool('undo')">撤销</button>
+  <button id="btnRemove" onclick="useTool('remove')">移出3个</button>
+</div>
+
+<div class="mask" id="mask" onclick="if(event.target===this){}">
+  <div class="dlg">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgMsg"></p>
+    <div class="acts" id="dlgActs"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======= 与 APK GameView + MainActivity 一一对应 ======= */
+// EMOJI / COLORS / LEVELS 完全对应 GameView
+var EMOJI=['🍎','🍊','🍋','🍉','🍇','🍓','🥝','🍒','🥑','🍍','🌽','🥕','🍌','🍑','🫐','🍐'];
+var COLORS=['#FF8A8A','#FFB35C','#FFE066','#FF7C7C','#C08CFF','#FF6FA8','#8FD96B','#FF6B6B','#8FD08A','#FFD24A','#FFC13C','#FF9A5C','#FFE36B','#FFA98C','#9C8CFF','#C7E06B'];
+var LEVELS=[{L:3,C:5,R:5,T:5},{L:4,C:5,R:5,T:6},{L:4,C:6,R:5,T:7},{L:5,C:6,R:5,T:8},{L:5,C:6,R:6,T:10}];
+var ON_BOARD=1,IN_SLOT=2,CLEARED=0;
+
+var level=1,tiles=[],slots=[],pickHistory=[],gameOver=false,animating=false;
+var shuffleLeft=2,undoLeft=2,removeLeft=2;
+var currentMaxLayer=0;
+var maxLayer=0,tileSize=48,offsetX=20,offsetY=20,boardLeft=0,boardTop=0,slotTop=0,slotSize=48,slotGap=6,slotLeft=0;
+var boardEl=document.getElementById('board'),slotsEl=document.getElementById('slots');
+
+/* ---------- 音频：对应 AudioManager 的 raw 音效 + BGM ---------- */
+var AC=null,muted=false,bgmTimer=null,bgmStep=0;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,v,delay){var ac=audio();if(!ac||muted)return;var t0=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.2,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}
+var SFX={
+  place:function(){tone(520,.09,'triangle',.25)},
+  match:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.1,'sine',.25,i*.05)})},
+  lose:function(){[392,330,262].forEach(function(f,i){tone(f,.2,'triangle',.28,i*.16)})},
+  win:function(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.13,'sine',.28,i*.1)})},
+  shuffle:function(){for(var i=0;i<8;i++)tone(400+i*90,.05,'triangle',.15,i*.02)},
+  undo:function(){tone(700,.08,'sine',.2);tone(500,.1,'sine',.18,.07)},
+  btn:function(){tone(880,.06,'sine',.2)}
+};
+var MELODY=[523,659,784,659,587,698,880,698,659,784,1047,784,587,698,880,523];
+var CHORDS=[[262,330,392],[294,349,440],[330,392,494],[294,349,440]];
+function startBgm(){stopBgm();if(!audio())return;bgmStep=0;bgmTimer=setInterval(function(){if(muted)return;var i=bgmStep%MELODY.length;
+  tone(MELODY[i],.38,'triangle',.13);CHORDS[Math.floor(i/2)%4].forEach(function(f){tone(f,.38,'sine',.03)});bgmStep++},400)}
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
+function toggleMute(){muted=!muted;document.getElementById('btnMute').textContent=muted?'🔇':'🔊';
+  document.getElementById('btnMute').title=muted?'声音关':'声音';toast(muted?'已静音':'声音已开');if(!muted)startBgm()}
+function play(k){if(SFX[k])SFX[k]()}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},1300)}
+
+/* ---------- startLevel() ---------- */
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function startLevel(lv){
+  level=lv;var cfg=LEVELS[Math.min(lv-1,LEVELS.length-1)];
+  var total=cfg.L*cfg.C*cfg.R;total-=total%3;
+  var pool=[];for(var g=0;g<total/3;g++){var tp=g%cfg.T;pool.push(tp,tp,tp)}
+  shuffleArr(pool);
+  tiles=[];var id=0,idx=0;
+  for(var L=0;L<cfg.L;L++)for(var r=0;r<cfg.R;r++)for(var c=0;c<cfg.C;c++){if(idx>=pool.length)break;tiles.push({id:id++,type:pool[idx++],layer:L,row:r,col:c,state:ON_BOARD})}
+  slots=[];pickHistory=[];gameOver=false;animating=false;
+  shuffleLeft=2;undoLeft=2;removeLeft=2;currentMaxLayer=cfg.L-1;
+  document.getElementById('tvLevel').textContent='叠了个叠 · 第 '+lv+' 关';
+  updateToolLabels();layout();draw();
+}
+function getRemaining(){var n=0;tiles.forEach(function(t){if(t.state!==CLEARED)n++});return n}
+function updateToolLabels(){
+  document.getElementById('tvRemaining').textContent='剩余 '+getRemaining();
+  document.getElementById('btnShuffle').textContent='洗牌('+shuffleLeft+')';
+  document.getElementById('btnUndo').textContent='撤销('+undoLeft+')';
+  document.getElementById('btnRemove').textContent='移出('+removeLeft+')';
+}
+
+/* ---------- layoutBoard() ---------- */
+function layout(){
+  var W=boardEl.clientWidth,H=boardEl.clientHeight;if(!W||!H)return;
+  var cfg=LEVELS[Math.min(level-1,LEVELS.length-1)];
+  var cols=cfg.C,rows=cfg.R;
+  maxLayer=Math.max(cfg.L-1,currentMaxLayer);
+  slotSize=Math.max(34,Math.min(52,W/9));slotGap=6;
+  // 棋盘+槽位作为一个整体在板内垂直居中，上下空白对称、棋盘紧挨槽位上方
+  var availH=H-slotSize-16,availW=W-12;
+  tileSize=Math.floor(Math.min(availW/(cols+0.6*maxLayer),availH/(rows+0.6*maxLayer)));
+  tileSize=Math.max(tileSize,30);
+  offsetX=tileSize*.42;offsetY=tileSize*.42;
+  var gridW=cols*tileSize+maxLayer*offsetX,gridH=rows*tileSize+maxLayer*offsetY;
+  boardLeft=(W-gridW)/2;
+  slotTop=H-slotSize-6;
+  boardTop=Math.max(8,(slotTop-12-gridH)/2);
+  slotLeft=(W-(7*slotSize+6*slotGap))/2;
+  slotsEl.style.left=slotLeft+'px';slotsEl.style.top=slotTop+'px';
+  slotsEl.querySelectorAll('.slot').forEach(function(s){s.style.width=slotSize+'px';s.style.height=slotSize+'px'});
+  tiles.forEach(function(t){t.x=boardLeft+t.col*tileSize+t.layer*offsetX;t.y=boardTop+t.row*tileSize+t.layer*offsetY});
+}
+
+/* ---------- isCovered() ---------- */
+function isCovered(t){
+  var l=t.x,r=t.x+tileSize,tp=t.y,b=t.y+tileSize;
+  for(var i=0;i<tiles.length;i++){var o=tiles[i];
+    if(o.state!==ON_BOARD||o.layer<=t.layer||o===t)continue;
+    if(l<o.x+tileSize&&r>o.x&&tp<o.y+tileSize&&b>o.y)return true;
+  }return false;
+}
+function darken(hex,f){var n=parseInt(hex.slice(1),16),r=Math.round((n>>16)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);
+  return 'rgb('+r+','+g+','+b+')'}
+
+/* ---------- drawTile / draw() ---------- */
+function tileHTML(t,x,y,size,covered){
+  var color=COLORS[t.type%COLORS.length];
+  return '<div class="tile'+(covered?' covered':'')+'" style="left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px">'+
+    '<div class="base" style="background:'+darken(color,.82)+'"></div>'+
+    '<div class="face" style="background:'+color+'"></div>'+
+    '<div class="em" style="font-size:'+(size*.56)+'px">'+EMOJI[t.type%EMOJI.length]+'</div></div>';
+}
+function draw(){
+  // 棋盘方块（按层从低到高）
+  Array.prototype.slice.call(boardEl.querySelectorAll('.tile:not(.slot .tile)')).forEach(function(e){if(e.parentNode===boardEl)e.remove()});
+  var sorted=tiles.filter(function(t){return t.state===ON_BOARD}).sort(function(a,b){return a.layer-b.layer});
+  var html=sorted.map(function(t){return tileHTML(t,t.x,t.y,tileSize,isCovered(t))}).join('');
+  boardEl.insertAdjacentHTML('beforeend',html);
+  // 槽位
+  // 宽高必须在这里带上：开局槽位为空、没有内部方块撑开，若不等宽高会变成 0 宽看不到
+  var slotHtml='';for(var i=0;i<7;i++)slotHtml+='<div class="slot" style="width:'+slotSize+'px;height:'+slotSize+'px"></div>';
+  slotsEl.innerHTML=slotHtml;
+  slots.forEach(function(t,i){slotsEl.children[i].innerHTML=tileHTML(t,0,0,slotSize,false)});
+  // 让槽内 tile 相对定位
+  slotsEl.querySelectorAll('.slot .tile').forEach(function(e){e.style.left='0';e.style.top='0'});
+}
+
+/* ---------- onTouchEvent -> pickTile -> commitPick ---------- */
+boardEl.addEventListener('click',function(e){
+  if(gameOver||animating)return;
+  var el=e.target.closest('.tile');if(!el||el.parentNode!==boardEl)return;
+  var id=parseInt(el.dataset.id);if(isNaN(id))return;
+  // 用坐标反查（draw 时把 id 写入 dataset）
+});
+// draw 时补写 id 到 dataset
+var _draw=draw;
+draw=function(){
+  _draw();
+  var sorted=tiles.filter(function(t){return t.state===ON_BOARD}).sort(function(a,b){return a.layer-b.layer});
+  var els=Array.prototype.slice.call(boardEl.children).filter(function(e){return e.classList.contains('tile')});
+  els.forEach(function(e,i){if(sorted[i])e.dataset.id=sorted[i].id});
+};
+boardEl.addEventListener('click',function(e){
+  if(gameOver||animating)return;
+  var el=e.target.closest('.tile');if(!el||el.parentNode!==boardEl)return;
+  var id=+el.dataset.id;var t=tiles.find(function(x){return x.id===id});
+  if(t&&t.state===ON_BOARD&&!isCovered(t))pickTile(t);
+});
+
+function pickTile(t){
+  animating=true;play('place');
+  var el=boardEl.querySelector('.tile[data-id="'+t.id+'"]');
+  var targetX=slotLeft+slots.length*(slotSize+slotGap);
+  var targetY=slotTop;
+  if(el){el.classList.add('fly');el.style.left=targetX+'px';el.style.top=targetY+'px'}
+  document.getElementById('tvRemaining').textContent='剩余 '+(getRemaining()-1);
+  setTimeout(function(){commitPick(t);animating=false},200);
+}
+function commitPick(t){
+  t.state=IN_SLOT;slots.push(t);pickHistory.push(t);
+  // 三消：cnt[type % EMOJI.length]
+  var cnt={};slots.forEach(function(s){cnt[s.type%EMOJI.length]=(cnt[s.type%EMOJI.length]||0)+1});
+  var matched=false;
+  for(var ty=0;ty<EMOJI.length;ty++){
+    if((cnt[ty]||0)>=3){var removed=0;
+      for(var i=slots.length-1;i>=0&&removed<3;i--){
+        if(slots[i].type%EMOJI.length===ty){slots[i].state=CLEARED;slots.splice(i,1);removed++}
+      }matched=true;break}
+  }
+  if(matched){play('match');toast('消除！+1')}
+  draw();updateToolLabels();
+  // 失败：槽位满7
+  if(slots.length>=7){gameOver=true;setTimeout(onLose,250);return}
+  // 通关
+  var all=true;for(var i=0;i<tiles.length;i++){if(tiles[i].state!==CLEARED){all=false;break}}
+  if(all&&slots.length===0){gameOver=true;setTimeout(onWin,250)}
+}
+
+/* ---------- 道具 ---------- */
+function useTool(k){
+  if(gameOver||animating)return;
+  if(k==='shuffle'){
+    if(shuffleLeft<=0)return;
+    var types=[];tiles.forEach(function(t){if(t.state===ON_BOARD)types.push(t.type)});shuffleArr(types);
+    var i=0;tiles.forEach(function(t){if(t.state===ON_BOARD)t.type=types[i++]});
+    shuffleLeft--;play('shuffle');
+  }else if(k==='undo'){
+    if(pickHistory.length===0||undoLeft<=0){toast('撤销次数已用完');return}
+    var t=pickHistory.pop();
+    for(var i=slots.length-1;i>=0;i--){if(slots[i].id===t.id){slots.splice(i,1);break}}
+    t.state=ON_BOARD;undoLeft--;play('undo');
+  }else if(k==='remove'){
+    if(slots.length===0||removeLeft<=0)return;
+    var n=Math.min(3,slots.length),newLayer=currentMaxLayer+1;
+    for(var k2=0;k2<n;k2++){var t=slots.shift();t.state=ON_BOARD;t.layer=newLayer;t.col=1+k2;t.row=1;
+      t.x=boardLeft+t.col*tileSize+t.layer*offsetX;t.y=boardTop+t.row*tileSize+t.layer*offsetY}
+    currentMaxLayer=newLayer;removeLeft--;play('shuffle');layout();
+  }
+  draw();updateToolLabels();
+}
+
+/* ---------- AlertDialog ---------- */
+function showDlg(title,msg,acts){
+  document.getElementById('dlgTitle').textContent=title;
+  document.getElementById('dlgMsg').textContent=msg;
+  var box=document.getElementById('dlgActs');box.innerHTML='';
+  acts.forEach(function(a){var b=document.createElement('button');b.textContent=a.t;
+    if(a.primary)b.className='primary';b.onclick=a.fn;box.appendChild(b)});
+  document.getElementById('mask').classList.add('show');
+}
+function hideDlg(){document.getElementById('mask').classList.remove('show')}
+function onWin(){
+  play('win');
+  showDlg('过关！🎉','恭喜通过第 '+level+' 关，再来一关？',[
+    {t:'下一关',primary:true,fn:function(){hideDlg();startLevel(level+1)}},
+    {t:'重玩本关',fn:function(){hideDlg();startLevel(level)}}
+  ]);
+}
+function onLose(){
+  play('lose');
+  showDlg('槽位满了','再接再厉，重新挑战第 '+level+' 关？',[
+    {t:'重试',primary:true,fn:function(){hideDlg();startLevel(level)}}
+  ]);
+}
+function showExitConfirm(){
+  showDlg('退出游戏','确定要退出叠了个叠吗？',[
+    {t:'退出',primary:true,fn:function(){play('btn');hideDlg();document.body.innerHTML='<div style="text-align:center;padding-top:40vh;color:#8A90A0;font-size:16px">已退出叠了个叠，可关闭此页面</div>'}},
+    {t:'继续玩',fn:hideDlg}
+  ]);
+}
+
+/* ---------- 边缘内滑 2 次退出 ---------- */
+var sx=0,sy=0,lastSlide=0,slideCount=0,exitShown=false;
+document.addEventListener('touchstart',function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',function(e){
+  var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,W=window.innerWidth,edge=36;
+  var fromLeft=sx<=edge,fromRight=sx>=W-edge;
+  var toCenter=Math.abs(dx)>W*.25&&Math.abs(dx)>Math.abs(dy)*1.5;
+  if(((fromLeft&&dx>0)||(fromRight&&dx<0))&&toCenter){
+    var now=Date.now();if(now-lastSlide<1500)slideCount++;else slideCount=1;lastSlide=now;
+    if(slideCount>=2){slideCount=0;if(!exitShown){exitShown=true;showExitConfirm()}}
+    else toast('再滑一次退出');
+  }
+},{passive:true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')showExitConfirm()});
+window.addEventListener('resize',function(){setTimeout(function(){layout();draw()},150)});
+window.addEventListener('orientationchange',function(){setTimeout(function(){layout();draw()},300)});
+
+/* onCreate: 直接 startLevel(1) + 启动 BGM（需用户交互，首次触摸激活） */
+startLevel(1);
+document.body.addEventListener('click',function once(){startBgm();document.body.removeEventListener('click',once)});
+</script>
+
+<!-- ===== 网页版更新检测（内联自 update-check 通用片段） =====
+  同一 Gitee 仓库；tagPrefix / version 用本 script 的 data 属性配置；首屏 2.5 秒后检查，6 小时节流
+  网页装不了 APK，只弹提示条给下载入口；APK 覆盖安装由 Java UpdateChecker 负责 -->
+<script data-tag-prefix="stack" data-version="1.0.0">
+/* ============================================================
+ * 网页版更新检测 · 通用片段（.dat / html 在线玩用）
+ *
+ * 作用：网页版自己发现"库里有比我新的版本"，提示并给下载入口。
+ * 限制：网页装不了 APK，只能跳下载/发行版页；真正覆盖安装只由 APK 壳完成。
+ *
+ * 接入（二选一）
+ *   1) 外链：<script src="update-check.js"
+ *              data-tag-prefix="archer" data-version="3.9.8"><\/script>
+ *   2) 内联：把本文件粘进 <script>，改下面 CONFIG 的 tagPrefix / version
+ *
+ * 版本号必须跟着发版改，否则它永远认为"我就是最新"。
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  var cs = document.currentScript;
+  var CONFIG = {
+    owner: 'xie-daijia',
+    repo: 'software-development',
+    tagPrefix: (cs && cs.dataset && cs.dataset.tagPrefix) || 'archer',
+    version: (cs && cs.dataset && cs.dataset.version) || '0.0.0',
+    hours: 6,          // 多久检查一次（小时），0 = 每次打开都查
+    page: ''           // 「去下载」跳哪里；留空用查到的 APK 直链
+  };
+
+  /* 在 APK 壳里就交给 Java 的 UpdateChecker，别弹两遍 */
+  if (window.__APP_SHELL__ || /[?&]shell=1/.test(location.search)) return;
+
+  var LS_KEY = 'updcheck:' + CONFIG.tagPrefix;
+
+  /* ---------- 版本号 ---------- */
+  function verFromTag(tag) {
+    var t = String(tag || '');
+    var pre = CONFIG.tagPrefix.toLowerCase();
+    if (pre && t.toLowerCase().indexOf(pre) !== 0) return null;
+    var v = t.slice(CONFIG.tagPrefix.length).replace(/^[-\s]*v?/i, '');
+    return /^\d+(\.\d+)*$/.test(v) ? v : null;
+  }
+
+  function cmpVer(a, b) {
+    var pa = String(a).split('.'), pb = String(b).split('.');
+    var n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var x = parseInt(pa[i], 10) || 0, y = parseInt(pb[i], 10) || 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+
+  /* ---------- 三个源，逐个试 ---------- */
+  function sources() {
+    var o = encodeURIComponent(CONFIG.owner), r = encodeURIComponent(CONFIG.repo);
+    return [
+      { kind: 'gitee-list', url: 'https://gitee.com/api/v5/repos/' + o + '/' + r + '/releases?per_page=100' },
+      { kind: 'github',     url: 'https://api.github.com/repos/' + CONFIG.owner + '/' + CONFIG.repo + '/releases/latest' },
+      { kind: 'json',       url: 'https://gitee.com/api/v5/repos/' + o + '/' + r +
+                                 '/contents/update/' + CONFIG.tagPrefix + '.json?ref=master' }
+    ];
+  }
+
+  function getJSON(src) {
+    var url = src.url + (src.url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      /* Gitee contents 接口返回 base64 正文，要解一次 */
+      if (src.kind === 'json' && j && j.content) {
+        var bin = atob(String(j.content).replace(/\s+/g, ''));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      }
+      return j;
+    });
+  }
+
+  function pickFromList(list) {
+    var best = null;
+    for (var i = 0; i < list.length; i++) {
+      var rel = list[i] || {};
+      var v = verFromTag(rel.tag_name);
+      if (!v) continue;                       // -test、别的 App 的 tag 都在这被滤掉
+      if (best && cmpVer(v, best.version) <= 0) continue;
+      var apk = null, assets = rel.assets || [];
+      for (var k = 0; k < assets.length; k++) {
+        if (/\.apk$/i.test(assets[k].name || '')) { apk = assets[k].browser_download_url; break; }
+      }
+      if (!apk) continue;                     // 没挂 APK 的版本不算
+      best = { version: v, notes: rel.body || rel.name || '', url: apk, source: 'Gitee 发行版' };
+    }
+    return best;
+  }
+
+  function fetchRemote() {
+    var srcs = sources(), i = 0;
+    return new Promise(function (resolve, reject) {
+      (function next() {
+        if (i >= srcs.length) return reject(new Error('所有源都失败'));
+        var src = srcs[i++];
+        getJSON(src).then(function (j) {
+          var got = null;
+          if (src.kind === 'gitee-list') {
+            got = pickFromList(Array.isArray(j) ? j : []);
+          } else if (src.kind === 'github') {
+            var v = verFromTag(j.tag_name || j.name);
+            if (v) {
+              var apk = (j.assets || []).filter(function (a) { return /\.apk$/i.test(a.name || ''); })[0];
+              got = { version: v, notes: j.body || '', url: (apk && apk.browser_download_url) || j.html_url, source: 'GitHub' };
+            }
+          } else {
+            if (!j || !j.version) throw new Error('清单缺 version');
+            got = { version: String(j.version), notes: j.notes || '', url: j.url || '', source: '清单' };
+          }
+          if (!got) throw new Error('没有可用版本');
+          resolve(got);
+        }).catch(next);
+      })();
+    });
+  }
+
+  /* ---------- 提示条（不挡操作，可关） ---------- */
+  function showBar(remote) {
+    if (document.getElementById('updBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'updBar';
+    bar.style.cssText = [
+      'position:fixed', 'left:12px', 'right:12px', 'bottom:14px', 'z-index:2147483646',
+      'display:flex', 'align-items:center', 'gap:10px',
+      'padding:10px 12px', 'border-radius:12px',
+      'background:rgba(28,24,44,.96)', 'color:#eae6ff',
+      'font:13px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      'box-shadow:0 6px 24px rgba(0,0,0,.35)'
+    ].join(';');
+
+    var txt = document.createElement('div');
+    txt.style.cssText = 'flex:1;min-width:0';
+    txt.textContent = '发现新版本 v' + remote.version + '（当前 ' + CONFIG.version + '）';
+    if (remote.notes) {
+      txt.textContent += ' · ' + String(remote.notes).split('\n')[0].slice(0, 40);
+    }
+
+    var go = document.createElement('a');
+    go.href = CONFIG.page || remote.url || '#';
+    go.target = '_blank';
+    go.rel = 'noopener';
+    go.textContent = '去下载';
+    go.style.cssText = 'flex:none;padding:6px 12px;border-radius:8px;background:#7c5cff;color:#fff;text-decoration:none;font-weight:600';
+    if (!remote.url && !CONFIG.page) go.style.display = 'none';
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.style.cssText = 'flex:none;background:none;border:0;color:#9d95b8;font-size:18px;line-height:1;padding:0 2px;cursor:pointer';
+    close.onclick = function () { bar.remove(); };
+
+    bar.appendChild(txt);
+    bar.appendChild(go);
+    bar.appendChild(close);
+    document.body.appendChild(bar);
+  }
+
+  /* ---------- 节流 + 主流程 ---------- */
+  function recentlyChecked() {
+    if (!CONFIG.hours) return false;
+    try {
+      var t = parseInt(localStorage.getItem(LS_KEY) || '0', 10);
+      return t && (Date.now() - t) < CONFIG.hours * 3600 * 1000;
+    } catch (e) { return false; }
+  }
+
+  function markChecked() {
+    try { localStorage.setItem(LS_KEY, String(Date.now())); } catch (e) {}
+  }
+
+  function run() {
+    if (recentlyChecked()) return;
+    fetchRemote().then(function (remote) {
+      markChecked();
+      if (cmpVer(remote.version, CONFIG.version) <= 0) return;   // 不比本地高就不打扰
+      showBar(remote);
+    }).catch(function () {
+      /* 网络失败一律静默：检测更新不能影响主功能 */
+    });
+  }
+
+  function boot() {
+    /* 首屏先让人玩，2.5 秒后再查，不抢加载 */
+    setTimeout(run, 2500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* 需要手动触发时：window.checkWebUpdate(true) 忽略节流 */
+  window.checkWebUpdate = function (force) {
+    if (force) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+    run();
+  };
+})();
+</script>
+</body>
+</html>
