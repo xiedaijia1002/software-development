@@ -6,6 +6,8 @@
 
 **[⬇ 下载百宝匣 v2.4.2](https://github.com/xiedaijia1002/software-development/releases/download/store-v2.4.2/store-2.4.2.apk)** · 457 KB · Android 8.0+
 
+**[🌐 网页版 · 不装也能用](https://xiedaijia1002.github.io/software-development/)** · 浏览器直接打开，装不了 App 的设备也能逛
+
 </div>
 
 ---
