@@ -25,7 +25,7 @@
 
 | 应用 | 类型 | 版本 | 包名 | 安装包 | 在线玩 |
 |---|---|---|---|---|---|
-| 极限山地 3D 速降 | 游戏 | `2.5.2` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.5.2/downhill-v2.5.2.apk) · 2.4 MB | [在线玩](https://xiedaijia1002.github.io/software-development/play/downhill-v2.5.2.html) |
+| 极限山地 3D 速降 | 游戏 | `2.6.2` | com.doubao.downhill | [下载](https://github.com/xiedaijia1002/software-development/releases/download/downhill-v2.6.2/downhill-v2.6.2.apk) · 2.7 MB | [在线玩](https://xiedaijia1002.github.io/software-development/play/downhill-v2.6.2.html) |
 | 暗影 | 游戏 | `3.9.8` | com.doubao.shadowarcher | [下载](https://github.com/xiedaijia1002/software-development/releases/download/archer-v3.9.8/archer-3.9.8.apk) · 1.3 MB | [在线玩](https://xiedaijia1002.github.io/software-development/play/archer-3.9.8.html) |
 | 数字门 | 游戏 | `1.2` | com.doubao.zgate | [下载](https://github.com/xiedaijia1002/software-development/releases/download/zgate-v1.2/zgate-v1.2.apk) · 469 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/zgate-v1.2.html) |
 | 3D查看器 | 工具 | `3.0.5` | com.doubao.viewer3d | [下载](https://github.com/xiedaijia1002/software-development/releases/download/viewer-v3.0.5/viewer-v3.0.5.apk) · 661 KB | [在线玩](https://xiedaijia1002.github.io/software-development/play/viewer-v3.0.5.html) |
