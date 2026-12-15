@@ -34,7 +34,7 @@
     "name": "工作手册",
     "pkg": "com.w2a.c6fu",
     "desc": "记产量、算工资、出月报",
-    "size": 181
+    "size": 185
   },
   "plane": {
     "cat": "game",
