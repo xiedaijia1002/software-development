@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:10px;font-size:14px;background:#f7f9fc}
+.box{background:#fff;padding:12px;border-radius:8px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+button{padding:10px 12px;border:none;border-radius:6px;background:#2563eb;color:#fff;margin:4px;cursor:pointer;font-size:14px}
+button.del{background:#dc2626}
+button.gray{background:#6b7280}
+button.success{background:#10b981}
+input{padding:10px;border:1px solid #ccc;border-radius:6px;margin:4px;width:100%;max-width:100%}
+select{padding:10px;border:1px solid #ccc;border-radius:6px;margin:4px;width:100%;max-width:100%}
+/* 表格适配屏幕核心修改 */
+.table-wrap{width:100%;overflow-x:auto;border-radius:6px;border:1px solid #eee}
+table{width:100%;min-width:600px;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid #ddd;padding:10px;text-align:center;white-space:nowrap}
+th{background:#eef2f7}
+/* 型号区分交替行颜色，同型号内部交替 */
+.row-model-0{background-color:#f8fafc;}
+.row-model-1{background-color:#f0f7ff;}
+.row-model-2{background-color:#fff7ed;}
+.row-model-3{background-color:#f0fff4;}
+.row-model-4{background-color:#f5f3ff;}
+
+.pop{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:999}
+.pop-inner{background:#fff;padding:16px;border-radius:8px;width:90%;max-width:550px;max-height:85vh;overflow:auto}
+.hide{display:none}
+.sort-bar{margin:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+.sort-bar button{background:#4b5563}
+#wrapSummary{overflow-wrap:break-word;white-space:pre-line;line-height:1.6}
+.set-price-btn{color:#dc2626;text-decoration:underline;cursor:pointer;font-weight:bold}
+.detail-toggle{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+.detail-toggle .arrow{font-size:13px;color:#2563eb}
+.detail-count{font-size:13px;color:#888;font-weight:normal}
+
+/* ====== 新单价弹窗专属样式 ====== */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filter-bar select,.filter-bar input{flex:1;min-width:120px}
+.add-area{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid #eee}
+.list-wrap{overflow-y:auto;flex:1;margin-bottom:12px;max-height:320px}
+.item-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
+.item-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edit-row{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.edit-row select,.edit-row input{flex:1;min-width:90px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end}
+.btn-small{padding:6px 8px;font-size:12px;margin:0 2px}
+.qty-group{display:flex;gap:4px;align-items:center}
+.qty-group button{padding:6px;width:36px}
+/*搜索下拉组件样式*/
+.search-select-wrap{position:relative;width:100%;margin:4px 0}
+.search-select-input{width:100%}
+.search-select-dropdown{position:absolute;left:0;top:calc(100% + 2px);width:100%;background:#fff;border:1px solid #ccc;border-radius:6px;max-height:200px;overflow-y:auto;z-index:10;display:none}
+.search-select-item{padding:8px 10px;cursor:pointer}
+.search-select-item:hover{background:#eef2f7}
+
+/*=====批量工序弹窗样式=====*/
+.process-batch-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 4px;
+  border-bottom:1px solid #eee;
+}
+.process-batch-item label{
+  flex:1;
+  font-size:16px;
+}
+.process-batch-item input[type="number"]{
+  width:120px;
+  flex:none;
+}
+
+/* ====== 型号配图 ====== */
+.thumb{object-fit:cover;border-radius:6px;border:1px solid #ddd;vertical-align:middle;cursor:zoom-in}
+.thumb.small{width:26px;height:26px;margin-right:6px}
+.img-cell{display:flex;align-items:center;justify-content:center;gap:4px}
+.img-manager-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
+.img-manager-row .img-name{flex:1;min-width:100px;word-break:break-all;font-size:15px}
+.img-manager-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ddd;cursor:zoom-in}
+.img-manager-row .no-img{width:56px;height:56px;border-radius:8px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
+.add-img-area{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:12px;border-bottom:1px solid #eee;margin-bottom:12px}
+#bigImg{width:auto;max-width:100%;max-height:75vh;border-radius:8px;display:block;margin:0 auto;object-fit:contain}
+.sum-model-title{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:bold;color:black;margin-top:12px}
+.merge-line{font-size:14px;line-height:1.8;padding:4px 0 4px 2px;border-bottom:1px dashed #eee;word-break:break-word}
+.merge-line .mp{font-weight:bold;color:#111}
+#mergePick .merge-chk{width:18px;height:18px;min-width:18px;padding:0;margin:0;flex:0 0 auto;border:none;background:none;-webkit-appearance:checkbox;appearance:auto;accent-color:#2563eb}
+
+/* ====== 更新检测 ====== */
+.ver-line{text-align:center;font-size:12px;color:#aaa;padding:4px 0 14px;line-height:1.9}
+.ver-line a{color:#2563eb;text-decoration:underline;margin-left:6px}
+#popUpdate .pop-inner{width:86%;max-width:420px}
+.upd-head{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:#111827;margin-bottom:4px}
+.upd-badge{background:#eff6ff;color:#2563eb;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.upd-log{background:#f7f9fc;border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin:10px 0;font-size:13.5px;line-height:1.75;color:#374151;white-space:pre-line;max-height:180px;overflow:auto}
+.upd-meta{font-size:12px;color:#9ca3af;margin-bottom:10px;word-break:break-all}
+.upd-btns{display:flex;gap:8px}
+.upd-btns button{flex:1;margin:0}
+.upd-tip{font-size:12px;color:#9ca3af;line-height:1.7;margin-top:8px}
+
+/* ====== 自定义日期选择器 ====== */
+#dateSheet{align-items:flex-end}
+#dateSheet .pop-inner{width:100%;max-width:100%;border-radius:16px 16px 0 0;padding:14px 14px 16px}
+.dt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dt-head .dt-title{font-size:16px;font-weight:700;color:#111827}
+.dt-nav{background:#eef2f7;color:#111827;width:38px;height:34px;border-radius:8px;font-size:18px;line-height:1;padding:0;margin:0}
+.dt-week{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;color:#9ca3af;text-align:center;margin-bottom:4px}
+.dt-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:46vh;overflow:auto}
+.dt-cell{text-align:center;padding:9px 0;font-size:15px;border-radius:8px;color:#111827;cursor:pointer}
+.dt-cell.empty{cursor:default}
+.dt-cell.today{color:#2563eb;font-weight:700}
+.dt-cell.sel{background:#2563eb;color:#fff;font-weight:700}
+.dt-btns{display:flex;gap:8px;margin-top:12px}
+.dt-btns button{flex:1;margin:0;padding:12px}
+
+/* ====== 月份选择器 ====== */
+#monthSheet{align-items:flex-end}
+#monthSheet .pop-inner{width:100%;max-width:100%;border-radius:16px 16px 0 0;padding:14px 14px 16px}
+.mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.mp-cell{text-align:center;padding:13px 0;font-size:15px;border-radius:10px;background:#eef2f7;color:#111827;cursor:pointer}
+.mp-cell.sel{background:#2563eb;color:#fff;font-weight:700}
+
+/* ====== 筛选月份行（恢复上下排布） ====== */
+.month-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.month-row .month-label{flex:0 0 auto;font-size:14px;color:#111827}
+.month-row input{flex:1;min-width:0;margin:0}
+.btn-full{display:block;width:100%;margin:0}
+
+/* ====== 导入/导出数据面板 ====== */
+#dataSheet{align-items:flex-end}
+#dataSheet .pop-inner{width:100%;max-width:100%;border-radius:16px 16px 0 0;padding:16px 14px 16px}
+.ds-title{font-size:16px;font-weight:700;color:#111827;text-align:center;margin-bottom:12px}
+.ds-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.ds-item{display:block;width:100%;text-align:left;padding:14px 16px;margin:0;border-radius:12px;background:#eef2f7;color:#111827;font-size:15px}
+.ds-item small{display:block;margin-top:3px;font-size:12px;color:#6b7280;font-weight:400}
+.btn-alt{background:#0f766e}
+
+/* ====== 轻提示 ====== */
+#toastBox{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);max-width:88%;background:rgba(17,24,39,.92);color:#fff;font-size:14px;line-height:1.5;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:9999;text-align:center}
+#toastBox.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+.ds-sub{font-size:12px;color:#6b7280;text-align:center;margin:-6px 0 12px}
+
+/* ====== 按钮三列网格 ====== */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.grid3 button{width:100%;margin:0;padding:12px 2px;font-size:clamp(12px,3.7vw,14px);white-space:nowrap}
+
+
+
+/* ===== 大图查看：双指缩放 / 拖动 / 双击放大 ===== */
+#popImgView{background:rgba(0,0,0,.94);}
+#imgViewWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;}
+#bigImg{max-width:100vw;max-height:100vh;width:auto;height:auto;transform-origin:center center;
+  will-change:transform;user-select:none;-webkit-user-drag:none;border-radius:0;margin:0;}
+#imgViewClose{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:40px;height:40px;
+  border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:0;font-size:18px;line-height:1;z-index:3;}
+#imgViewTip{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  color:rgba(255,255,255,.7);font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.42);
+  z-index:3;transition:opacity .2s;white-space:nowrap;}
+</style><!--EB:BEGIN--><style>
+  /* ===== 侧滑退出确认层（edgeback） ===== */
+  #ebMask{position:fixed;inset:0;background:rgba(20,16,40,.5);display:none;z-index:9998;
+    align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+  #ebMask.on{display:flex;}
+  #ebBox{width:80%;max-width:330px;background:#fff;border-radius:20px;padding:22px 18px 16px;
+    text-align:center;box-shadow:0 20px 50px rgba(70,50,140,.28);}
+  #ebBox h3{margin:0 0 6px;font-size:17px;color:#2d2a45;}
+  #ebBox p{margin:0 0 16px;font-size:12.5px;color:#8b88a3;line-height:1.6;}
+  #ebBox button{display:block;width:100%;margin-top:9px;padding:12px 0;border:0;border-radius:13px;
+    font-size:15px;font-weight:700;font-family:inherit;}
+  #ebExit{background:#ff5c5c;color:#fff;}
+  #ebStay{background:#f0edff;color:#5b3ce0;}
+  #ebHint{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(6px);
+    background:rgba(45,42,69,.92);color:#fff;border-radius:999px;padding:8px 16px;
+    font:13px/1.2 -apple-system,"PingFang SC",sans-serif;opacity:0;transition:.18s;
+    pointer-events:none;z-index:9999;white-space:nowrap;}
+  #ebHint.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style><!--EB:END-->
+</head>
+<body>
+<!--导入导出数据面板-->
+<div id="dataSheet" class="pop hide">
+<div class="pop-inner">
+  <div class="ds-title" id="dsTitle">数据</div>
+  <div class="ds-sub" id="dsSub"></div>
+  <div id="dsList" class="ds-list"></div>
+  <button class="gray btn-full" onclick="closeDataSheet()">取消</button>
+</div>
+</div>
+
+<!--月份选择器-->
+<div id="monthSheet" class="pop hide">
+<div class="pop-inner">
+  <div class="dt-head">
+    <button class="dt-nav" onclick="mpShift(-1)">‹</button>
+    <div class="dt-title" id="mpTitle">—</div>
+    <button class="dt-nav" onclick="mpShift(1)">›</button>
+  </div>
+  <div class="mp-grid" id="mpGrid"></div>
+  <div class="dt-btns">
+    <button class="gray" onclick="closeMonthPicker()">取消</button>
+    <button class="success" onclick="mpConfirm()">确定</button>
+  </div>
+</div>
+</div>
+
+<!--日期选择器-->
+<div id="dateSheet" class="pop hide">
+<div class="pop-inner">
+  <div class="dt-head">
+    <button class="dt-nav" onclick="dpShift(-1)">‹</button>
+    <div class="dt-title" id="dpTitle">—</div>
+    <button class="dt-nav" onclick="dpShift(1)">›</button>
+  </div>
+  <div class="dt-week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+  <div class="dt-grid" id="dpGrid"></div>
+  <div class="dt-btns">
+    <button class="gray" onclick="closeDatePicker()">取消</button>
+    <button class="success" id="dpOk" onclick="dpConfirm()">确定</button>
+  </div>
+</div>
+</div>
+
+<!--更新弹窗-->
+<div id="popUpdate" class="pop hide">
+<div class="pop-inner">
+  <div class="upd-head">发现新版本 <span class="upd-badge" id="updVer">v2.12</span></div>
+  <div class="upd-log" id="updLog">更新内容</div>
+  <div class="upd-meta" id="updMeta"></div>
+  <div class="upd-btns">
+    <button class="gray" id="updLater">以后再说</button>
+    <button class="success" id="updGo">立即更新</button>
+  </div>
+  <div class="upd-tip" id="updTip">点「立即更新」会跳到浏览器下载安装包，下载完成后按提示安装即可覆盖旧版，账目数据不会丢。</div>
+</div>
+</div>
+
+<div class="box">
+  <h4 style="text-align:center;margin:6px 0 12px">工作手册</h4>
+  <div class="search-select-wrap">
+    <input id="inpModel" class="search-select-input" placeholder="型号（可输入搜索/新建）">
+    <div id="modelDropdown" class="search-select-dropdown"></div>
+  </div>
+
+  <!-- 工序改为 input+datalist：下拉选择，同时支持手动输入新工序 -->
+  <div class="search-select-wrap">
+    <input id="inpProcess" class="search-select-input" list="procDatalist" placeholder="工序：下拉选择或直接输入新工序">
+    <datalist id="procDatalist"></datalist>
+  </div>
+
+  <div class="qty-group">
+    <button onclick="changeQty(-1)">-</button>
+    <input type="number" id="inpQty" placeholder="数量">
+    <button onclick="changeQty(1)">+</button>
+  </div>
+  <input type="number" step="0.01" id="inpPrice" placeholder="单价(选型号工序自动带出)">
+  <input type="text" id="inpDate" readonly placeholder="点击选择日期" onclick="openDatePicker(this)">
+  <br>
+  <div class="grid3">
+    <button onclick="doAdd()">添加记录</button>
+    <button onclick="openBatchProcessPopup()">批量录入工序</button>
+    <button id="btnSetPrice">设置工序单价</button>
+    <button onclick="openImgModal()">型号配图</button>
+    <button class="btn-alt" onclick="openDataSheet('in')">导入数据</button>
+    <button class="btn-alt" onclick="openDataSheet('out')">导出数据</button>
+  </div>
+  <input type="file" id="fileRestoreAll" accept=".json,application/json" style="display:none" onchange="onRestoreFile(event)">
+  <input type="file" id="fileImport" accept=".csv,.txt,.json,text/plain,text/csv,application/json" style="display:none" onchange="onImportFile(event)">
+</div>
+
+<div class="box">
+  <div class="month-row">
+    <span class="month-label">筛选月份：</span>
+    <input type="text" id="selMonth" readonly placeholder="点击选择月份" onclick="openMonthPicker(this)">
+  </div>
+  <button id="btnCopy" class="btn-full">复制当月文本</button>
+  <div class="sort-bar">
+    <button id="sortDate">按日期排序</button>
+    <button id="sortModel">按型号排序</button>
+    <button id="sortProcess">按工序排序</button>
+  </div>
+</div>
+
+<div class="box">
+<h4 class="detail-toggle" id="detailToggle" onclick="toggleDetail()">
+  <span class="arrow" id="detailArrow">▼</span><span>明细列表</span><span class="detail-count" id="detailCount"></span>
+</h4>
+<div id="detailBody">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th><input type="checkbox" id="checkAll"></th>
+<th>日期</th>
+<th>型号</th>
+<th>工序</th>
+<th>数量</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="tbBody">
+</tbody>
+</table>
+</div>
+<button class="del" onclick="batchDelete()">批量删除选中</button>
+</div>
+</div>
+
+<div class="box">
+<h4>月度汇总</h4>
+<div id="wrapSummary"></div>
+</div>
+
+<!--v3.2.0 合单（临时）：勾选当月型号，相同工序数量相加，不保存 -->
+<div class="box" id="boxMerge">
+<h4>合单（临时）</h4>
+<div style="font-size:12px;color:#888;margin-bottom:8px">勾选当月要合在一起报账的型号（至少两个），下面按工序把数量加起来。只算当月，不保存，退出就清空。</div>
+<div id="mergePick" style="max-height:30vh;overflow:auto;border:1px solid #eee;border-radius:6px;padding:8px"></div>
+<div id="mergeAliasTip" style="margin-top:8px"></div>
+<div id="wrapMerge" style="margin-top:10px"></div>
+</div>
+
+<div class="ver-line"><span id="verText">当前版本 v—</span><a href="javascript:void(0)" onclick="checkUpdate(true)">检查更新</a></div>
+
+<!--设置单价弹窗【新版修复】-->
+<div id="popPrice" class="pop hide">
+<div class="pop-inner">
+<h4>维护工序单价</h4>
+<!-- 筛选区 -->
+<div class="filter-bar">
+  <select id="filterModel">
+    <option value="">全部型号</option>
+  </select>
+  <input type="text" id="searchProcess" placeholder="搜索工序名称" />
+  <button class="btn btn-small gray" onclick="resetFilter()">重置筛选</button>
+</div>
+<!--新增录入区-->
+<div class="add-area">
+  <input id="addModel" list="addModelList" placeholder="型号：下拉选择或直接输入新型号">
+  <datalist id="addModelList"></datalist>
+  <input id="addProcess" list="addProcessList" placeholder="工序：下拉选择或直接输入新工序">
+  <datalist id="addProcessList"></datalist>
+  <input type="number" step="0.01" id="addPrice" placeholder="单价"/>
+  <button class="btn btn-small" onclick="addRecord()">保存</button>
+  <button class="btn btn-small gray" id="btnSortPrice" onclick="togglePriceSort()">按工序排序</button>
+</div>
+<!-- 列表 -->
+<div class="list-wrap" id="listContainer"></div>
+<!-- 底部 -->
+<div class="modal-footer">
+  <button class="btn gray" onclick="popPrice.classList.add('hide')">关闭</button>
+</div>
+</div>
+</div>
+
+<!--【新增批量工序弹窗】-->
+<div id="popBatchProcess" class="pop hide">
+  <div class="pop-inner">
+    <h4>请选择工序并填写数量</h4>
+    <div id="batchProcessList"></div>
+    <div class="modal-footer" style="margin-top:16px">
+      <button onclick="submitBatchProcess()" class="success">确认批量提交</button>
+      <button class="gray" onclick="popBatchProcess.classList.add('hide')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!--编辑弹窗-->
+<div id="popEdit" class="pop hide">
+<div class="pop-inner">
+<h4>编辑记录</h4>
+<input type="hidden" id="editId">
+<input type="text" id="eDate" readonly placeholder="点击选择日期" onclick="openDatePicker(this)">
+<input id="eModel" placeholder="型号">
+<input id="eProcess" placeholder="工序">
+<input type="number" id="eQty" placeholder="数量">
+<input type="number" step="0.01" id="ePrice" placeholder="单价">
+<button onclick="saveEdit()">保存修改</button>
+<button class="del" onclick="deleteCurrentRecord()">删除本条</button>
+<button class="gray" onclick="popEdit.classList.add('hide')">关闭</button>
+</div>
+</div>
+
+<!--型号配图管理弹窗-->
+<div id="popImg" class="pop hide">
+<div class="pop-inner">
+<h4>型号配图管理 <span style="font-size:12px;color:#999;font-weight:normal">v2.5</span></h4>
+<div class="add-img-area">
+  <input id="newImgModel" placeholder="搜索型号 / 输入新型号名" style="max-width:220px">
+  <button class="btn btn-small" onclick="renderImgList()">搜索</button>
+  <button class="btn btn-small gray" onclick="clearImgSearch()">清空</button>
+  <button class="btn btn-small" onclick="document.getElementById('fileNewImg').click()">选择图片</button>
+  <button class="btn btn-small gray" onclick="backupModelImages()">备份</button>
+  <button class="btn btn-small gray" onclick="document.getElementById('fileRestoreImg').click()">恢复</button>
+  <input type="file" id="fileNewImg" accept="image/*" style="display:none" onchange="onNewImgPick(event)">
+  <input type="file" id="fileRestoreImg" accept=".json,application/json" style="display:none" onchange="restoreModelImages(event)">
+</div>
+<div id="imgSearchTip" style="font-size:12px;color:#666;margin:-6px 0 8px"></div>
+<div id="imgQuickView" style="display:none;text-align:center;margin-bottom:10px"></div>
+<div class="list-wrap" id="imgListContainer"></div>
+<div class="modal-footer">
+  <button class="btn gray" onclick="popImg.classList.add('hide')">关闭</button>
+</div>
+<div style="font-size:12px;color:#666;margin-top:6px">图片自动压缩后保存在手机本地；点缩略图可放大查看。</div>
+</div>
+</div>
+
+<!--大图预览弹窗-->
+<div id="popImgView" class="pop hide">
+<div id="imgViewWrap"><img id="bigImg" alt="预览"></div>
+<button id="imgViewClose" type="button">✕</button>
+<div id="imgViewTip">双指放大 · 拖动查看 · 双击放大</div>
+</div>
+
+<div id="toastBox"></div>
+
+<!--导入弹窗-->
+<div id="popBackup" class="pop hide">
+<div class="pop-inner">
+<h4 id="bkTitle">导出数据</h4>
+<textarea id="backupText" style="width:100%;height:220px" placeholder="导出的内容会显示在这里；导入时把Excel内容粘贴到这里" onclick="this.select()"></textarea>
+<div id="bkOutBar" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+<button onclick="selectAllBackupText()">全选文本</button>
+<button onclick="downloadExportFile('csv')">下载CSV(U盘/微信发电脑)</button>
+<button onclick="downloadExportFile('txt')">下载TXT(Tab分隔)</button>
+</div>
+<div id="bkInBar" style="display:none;gap:6px;flex-wrap:wrap;margin:8px 0;">
+<button onclick="doImportTab()">执行导入，追加记录</button>
+</div>
+<button class="gray" onclick="document.getElementById('popBackup').classList.add('hide')">关闭</button>
+<div style="font-size:12px;color:#666;margin-top:6px">
+<p id="bkTip">导出的内容只含当前筛选的明细，数据多时建议直接「下载CSV」。</p>
+</div>
+</div>
+
+<script>
+const STORAGE_RECORDS = "prod_records";
+const STORAGE_PRICEMAP = "prod_pricemap";
+const STORAGE_USAGE = "prod_usage";
+const STORAGE_MODEL_IMG = "prod_model_images";
+let currentEditingId = null;
+let sortMode = "date";
+let filterModelVal = "";
+let priceSortMode = "model"; // v2.9：单价列表排序方式 model=按型号 process=按工序
+let searchKeyword = "";
+let editingIndex = -1;
+let tempModel = "";
+let tempProcess = "";
+let tempDate = "";
+
+function getRecords(){
+  const s = localStorage.getItem(STORAGE_RECORDS);
+  return s ? JSON.parse(s) : [];
+}
+function saveRecords(arr){
+  localStorage.setItem(STORAGE_RECORDS, JSON.stringify(arr));
+}
+function getPriceMap(){
+  const s = localStorage.getItem(STORAGE_PRICEMAP);
+  return s ? JSON.parse(s) : {};
+}
+function savePriceMap(obj){
+  localStorage.setItem(STORAGE_PRICEMAP, JSON.stringify(obj));
+}
+function getUsage(){
+  const s = localStorage.getItem(STORAGE_USAGE);
+  return s ? JSON.parse(s) : {};
+}
+function saveUsage(obj){
+  localStorage.setItem(STORAGE_USAGE, JSON.stringify(obj));
+}
+function recordUsage(model,process){
+  const usage = getUsage();
+  const key = model+"|||"+process;
+  usage[key] = (usage[key] || 0) + 1;
+  saveUsage(usage);
+}
+
+// ===== 型号配图数据 =====
+function getModelImages(){
+  try{
+    const s = localStorage.getItem(STORAGE_MODEL_IMG);
+    return s ? JSON.parse(s) : {};
+  }catch(e){ return {}; }
+}
+function saveModelImages(obj, silent){
+  try{
+    localStorage.setItem(STORAGE_MODEL_IMG, JSON.stringify(obj));
+    return true;
+  }catch(e){
+    if(!silent) alert("保存失败，本地存储可能已满："+e.message);
+    return false;
+  }
+}
+function escapeHtml(str){
+  return String(str??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+// 合并记录 / 单价表 / 已配图 里的全部型号
+function getAllModels(){
+  const set = new Set();
+  getRecords().forEach(r=>set.add(r.model));
+  const pm = getPriceMap();
+  Object.keys(pm).forEach(k=>{ const m = k.split("|||")[0]; if(m) set.add(m); });
+  const imgs = getModelImages();
+  Object.keys(imgs).forEach(m=>set.add(m));
+  return [...set].sort();
+}
+// 图片压缩：限制最大边长，转 JPEG
+function compressImage(file, maxSize=1000, quality=0.9){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w>maxSize || h>maxSize){
+          const ratio = Math.min(maxSize/w, maxSize/h);
+          w = Math.round(w*ratio); h = Math.round(h*ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = ()=>reject(new Error("图片解码失败"));
+      img.src = e.target.result;
+    };
+    reader.onerror = ()=>reject(new Error("读取文件失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== 导出：生成完整文本（不受剪贴板长度限制） =====
+function buildExportText(sep){
+  //【v2.8 修复】导出（文本框 / CSV / TXT）统一按日期升序，同一天按录入先后
+  const recs = getRecords().slice().sort((a,b)=> String(a.date||"").localeCompare(String(b.date||"")));
+  const esc = v=>{
+    const s = String(v??"");
+    if(sep === "," && (s.includes(",") || s.includes('"') || s.includes("\n"))){
+      return '"' + s.replace(/"/g,'""') + '"';
+    }
+    return s;
+  };
+  let txt = ["日期","型号","工序","数量","单价"].join(sep) + "\n";
+  recs.forEach(r=>{
+    const pr = getPrice(r.model, r.process);
+    txt += [r.date,r.model,r.process,r.qty, (pr===null?"":pr)].map(esc).join(sep) + "\n";
+  })
+  // 只输出明细（带单价），不含月度汇总
+  return txt;
+}
+
+// 汇总部分文本（复制/导出共用）
+function buildSummaryText(){
+  const selMonth = document.getElementById("selMonth").value;
+  let arr = getRecords();
+  if(selMonth){
+    arr = arr.filter(x=>x.date.substring(0,7)===selMonth);
+  }
+  const group = {};
+  arr.forEach(r=>{
+    if(!group[r.model]) group[r.model]={};
+    if(!group[r.model][r.process]) group[r.model][r.process]=[];
+    group[r.model][r.process].push(r.qty);
+  })
+  let txt = "";
+  let totalQty = 0;
+  Object.keys(group).sort().forEach(m=>{
+    txt += `${m}\n`;
+    let modSum = 0;
+    Object.keys(group[m]).sort().forEach(p=>{
+      const qtyList = group[m][p];
+      const calcStr = makeCalcStr(qtyList);
+      const qSum = qtyList.reduce((s,v)=>s+v,0);
+      modSum += qSum; totalQty += qSum;
+      const pr = getPrice(m,p);
+      txt += `\t${p} → ${calcStr} 【工序合计：${qSum}】 ${pr===null?"【未设置单价】":"【单价："+pr+"】"}\n`;
+    })
+    txt += `\t【${m}总合计：${modSum}】\n\n`;
+  })
+  txt += `当月总产量：${totalQty}`;
+  return txt;
+}
+
+//导出到文本框（不再依赖剪贴板）
+function exportTSV(){
+  const tsv = buildExportText("\t");
+  document.getElementById("backupText").value = tsv;
+  openBackup("out");
+  const n = tsv.trim() ? tsv.trim().split(/\r?\n/).length : 0;
+  toastMsg("已生成 " + n + " 行，点「全选文本」可复制，或直接下载");
+}
+// 轻提示
+let toastTimer = null;
+function toastMsg(t){
+  const el = document.getElementById("toastBox");
+  if(!el){ alert(t); return; }
+  el.textContent = t;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+// 打开文本框弹层：mode="out" 导出 / "in" 导入
+function openBackup(mode){
+  const isOut = mode !== "in";
+  const pop = document.getElementById("popBackup");
+  document.getElementById("bkTitle").textContent = isOut ? "导出数据" : "导入数据（粘贴 Excel 内容）";
+  document.getElementById("bkOutBar").style.display = isOut ? "flex" : "none";
+  document.getElementById("bkInBar").style.display = isOut ? "none" : "flex";
+  document.getElementById("bkTip").innerHTML = isOut
+    ? "导出内容只含当前筛选范围内的明细；数据多时建议直接「下载CSV」，再用微信/U盘发到电脑。"
+    : "格式：日期 型号 工序 数量 单价<br>2026-08-06 9192-2 锁针 60 0.5<br>自动识别空格 / Tab / 逗号分隔；单价列可省略，有单价会自动恢复单价表；只追加，不会清空旧记录。";
+  const ta = document.getElementById("backupText");
+  ta.readOnly = isOut;
+  ta.placeholder = isOut ? "导出的内容会显示在这里" : "把 Excel 里复制的内容粘贴到这里";
+  pop.classList.remove("hide");
+}
+
+function selectAllBackupText(silent){
+  const ta = document.getElementById("backupText");
+  ta.focus(); ta.select();
+  if(ta.setSelectionRange){ try{ ta.setSelectionRange(0, ta.value.length); }catch(e){} }
+  if(!silent) alert("已全选，点系统弹出的「复制」即可（不受长度限制）");
+}
+
+//下载为文件：CSV（Excel直接打开）/ TXT（Tab分隔）
+
+/* ===================== 一键备份 / 一键还原（v2.15） ===================== */
+function backupAll(){
+  let data;
+  try{
+    data = {
+      type: "gongzuo-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      records: getRecords(),
+      priceMap: getPriceMap(),
+      usage: getUsage ? getUsage() : {},
+      images: getModelImages()
+    };
+  }catch(e){ alert("备份失败：" + e.message); return; }
+  const text = JSON.stringify(data);
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}`;
+  const filename = `工作手册备份_${stamp}.json`;
+  const rc = (data.records || []).length;
+  const ic = Object.keys(data.images || {}).length;
+  const info = `记录 ${rc} 条 · 配图 ${ic} 张 · ${text.length<1024 ? text.length+" 字节" : (text.length/1024).toFixed(0)+" KB"}`;
+
+  // 原生外壳：直接写进手机「下载」文件夹
+  if(window.NativeFile && window.NativeFile.saveText){
+    try{
+      if(window.NativeFile.saveText(filename, "application/json", text)){
+        toastMsg("备份已保存到「下载」文件夹");
+        alert("✅ 备份完成\n\n已保存到手机「下载」文件夹：\n" + filename + "\n" + info);
+        return;
+      }
+    }catch(e){}
+  }
+
+  // 兜底：浏览器下载 + 文本框
+  document.getElementById("backupText").value = text;
+  openBackup("out");
+  try{
+    const blob = new Blob([text], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 2000);
+    alert("✅ 备份完成：" + filename + "\n" + info + "\n\n若手机没弹出下载，请用「全选文本」手动复制保存。");
+  }catch(err){
+    alert("下载失败，备份内容已放进文本框，请点「全选文本」手动复制。");
+  }
+}
+
+// 一键还原：选备份 JSON 文件 → 整库覆盖还原
+function onRestoreFile(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const txt = String(ev.target.result || "").replace(/^\ufeff/,"");
+    e.target.value = "";
+    if(!/^\s*\{/.test(txt)){
+      alert("这不是备份文件。\n请选择「一键备份」生成的工作手册备份_xxxx.json");
+      return;
+    }
+    restoreBackup(txt);
+  };
+  reader.onerror = ()=>alert("读取文件失败");
+  reader.readAsText(file, "utf-8");
+  e.target.value = "";
+}
+
+function restoreBackup(txt){
+  let d;
+  try{ d = JSON.parse(txt); }catch(e){ alert("备份文件解析失败，可能不是完整的 JSON 文件。"); return; }
+  if(!d || d.type !== "gongzuo-backup"){
+    alert("这不是工作手册的备份文件。\n（CSV / TXT 请用原来的导入方式）");
+    return;
+  }
+  const rc = (d.records || []).length;
+  const ic = Object.keys(d.images || {}).length;
+  const t0 = d.exportedAt ? new Date(d.exportedAt) : null;
+  const p2 = n=>String(n).padStart(2,"0");
+  const when = (t0 && !isNaN(t0)) ? `${t0.getFullYear()}-${p2(t0.getMonth()+1)}-${p2(t0.getDate())} ${p2(t0.getHours())}:${p2(t0.getMinutes())}` : "未知时间";
+  if(!confirm(`即将还原备份（${when}）\n\n记录 ${rc} 条 · 配图 ${ic} 张\n\n⚠️ 会覆盖当前全部数据，确定继续吗？`)) return;
+
+  try{
+    // 老备份里填错的工序名，还原时一并归一，避免又冒出「双针搭头排」这一道
+    const fix = (typeof normProc === "function") ? normProc : (x=>x);
+    const recs = (d.records || []).map(r=>{ const o = Object.assign({}, r); o.process = fix(r.process); return o; });
+    const pm = {};
+    Object.keys(d.priceMap || {}).forEach(k=>{
+      const parts = k.split("|||");
+      if(parts.length===2){ pm[parts[0]+"|||"+fix(parts[1])] = d.priceMap[k]; }
+      else{ pm[k] = d.priceMap[k]; }
+    });
+    saveRecords(recs);
+    savePriceMap(pm);
+    if(d.usage) saveUsage(d.usage);
+    saveModelImages(d.images || {}, true);
+  }catch(e){
+    alert("还原失败（本地存储可能已满）：" + e.message +
+          "\n\n配图较多的备份建议分次恢复，或先删掉一些旧配图。");
+    return;
+  }
+  // 重绘界面
+  try{ refreshAll(); }catch(e){}
+  try{ if(typeof renderModelDropdown === "function") renderModelDropdown(); }catch(e){}
+  try{ if(typeof renderModelDatalist === "function") renderModelDatalist(); }catch(e){}
+  try{ if(typeof renderProcessDatalist === "function") renderProcessDatalist(document.getElementById("inpModel").value); }catch(e){}
+  toastMsg("还原完成：" + rc + " 条记录");
+  alert("✅ 还原完成\n\n记录 " + rc + " 条 · 配图 " + ic + " 张\n如果明细没变化，退出 App 重进一次即可。");
+}
+
+function downloadExportFile(fmt){
+  const text = buildExportText(fmt === "csv" ? "," : "\t");
+  const stamp = new Date().toISOString().slice(0,10);
+  const filename = `生产记录_${stamp}.${fmt === "csv" ? "csv" : "txt"}`;
+  // 先放在文本框，下载失败也能手动全选复制
+  document.getElementById("backupText").value = text;
+  openBackup("out");
+  // 原生外壳：直接写进手机「下载」文件夹
+  if(window.NativeFile && window.NativeFile.saveText){
+    try{
+      const ok = window.NativeFile.saveText(filename, fmt==="csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8", "\ufeff" + text);
+      if(ok) return;
+    }catch(e){}
+  }
+  try{
+    const blob = new Blob(["\ufeff" + text], {type: fmt==="csv" ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 2000);
+    alert("已开始下载：" + filename + "\n若手机没弹出下载，请用「全选文本」手动复制。");
+  }catch(e){
+    alert("下载失败，已把全部内容放进文本框，请点「全选文本」手动复制。");
+  }
+}
+
+//从文件导入（CSV或TXT）
+function onImportFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    let txt = String(ev.target.result || "").replace(/\ufeff/g,"");
+    e.target.value = "";
+    // 一键备份的 JSON：整库还原
+    if(/^\s*\{/.test(txt)){
+      restoreBackup(txt);
+      return;
+    }
+    document.getElementById("backupText").value = txt;
+    openBackup("in");
+    if(confirm("文件已读取到文本框，现在执行导入吗？（追加，不会删旧记录）")){
+      doImportTab();
+    }
+  };
+  reader.onerror = ()=>alert("读取文件失败");
+  reader.readAsText(file, "utf-8");
+  e.target.value = "";
+}
+function importData(){
+  document.getElementById("backupText").value="";
+  openBackup("in");
+}
+// 解析单行CSV（支持引号包裹、双引号转义）
+function parseCsvLine(line){
+  const out = [];
+  let cur = "", inQuotes = false;
+  for(let i=0;i<line.length;i++){
+    const c = line[i];
+    if(inQuotes){
+      if(c === '"'){
+        if(line[i+1] === '"'){ cur += '"'; i++; }
+        else inQuotes = false;
+      }else cur += c;
+    }else{
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ out.push(cur.trim()); cur = ""; }
+      else cur += c;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+//Tab制表符(Tsv)导入 【新增重复判断：日期+型号+工序+数量完全相同则覆盖】
+function doImportTab(){
+  const txt = document.getElementById("backupText").value.trim();
+  if(!txt){
+    alert("请粘贴文本内容");
+    return;
+  }
+  const lines = txt.split(/\r?\n/).filter(line=>line.trim()!=='');
+  let newList = [];
+  let skipCount = 0;
+  let sampleBad = "";
+  const pendingPrices = {};
+  const spJoin = " ";
+  lines.forEach((line,li)=>{
+    // 自动识别分隔符：Tab / 逗号CSV / 连续空格
+    let parts;
+    const norm = line.replace(/\u00a0|\u3000/g, " ").replace(/[\u2000-\u200b]/g," ").trim();
+    if(norm.indexOf("\t")>=0){
+      parts = norm.split("\t").map(s=>s.trim());
+    }else if(norm.indexOf(",")>=0){
+      parts = parseCsvLine(norm);
+    }else{
+      // 空格分隔：日期 型号 工序... 数量 [单价]，交由后面的结构解析处理
+      parts = norm.split(/\s+/);
+    }
+    parts = parts.filter(s=>s!=="");
+    // 表头、汇总、标题等非数据行：静默跳过，不计入无效行
+    if(parts.length===0 || !parts[0].match(/^\d{4}-\d{2}-\d{2}$/)){
+      if(!sampleBad && parts.length>=2) sampleBad = line.slice(0,40);
+      return;
+    }
+    // 结构：日期 型号 工序... 数量 [单价]
+    const date = parts[0], model = parts[1];
+    let tail = parts.slice(2);
+    let qty = NaN, price = null, process = "";
+    const isNum = v=> v!=="" && !isNaN(Number(v));
+    if(tail.length>=3 && isNum(tail[tail.length-1]) && isNum(tail[tail.length-2])){
+      // 末尾两列都是数字 → 数量 + 单价
+      price = Number(tail[tail.length-1]);
+      qty = Number(tail[tail.length-2]);
+      process = tail.slice(0, tail.length-2).join(spJoin);
+    }else if(tail.length>=2 && isNum(tail[tail.length-1])){
+      qty = Number(tail[tail.length-1]);
+      process = tail.slice(0, tail.length-1).join(spJoin);
+    }else{
+      // 末尾不是数字，往前找数量
+      const idx = tail.map(isNum).lastIndexOf(true);
+      if(idx>=0){ qty = Number(tail[idx]); process = tail.slice(0,idx).join(spJoin); }
+      else process = tail.join(spJoin);
+    }
+    if(!date.match(/^\d{4}-\d{2}-\d{2}$/) || !model || !process || isNaN(qty) || qty<=0){
+      skipCount++;
+      if(!sampleBad) sampleBad = line.slice(0,40);
+      return;
+    }
+    // 工序别字归一：老文本里的「双针搭头排」一律按「搭头排」收，避免同一条记两遍
+    if(typeof normProc === "function") process = normProc(process);
+    newList.push({
+      id:`${Date.now()}_${li}_${Math.random().toString(36).slice(2,7)}`,
+      date,model,process,qty,price
+    })
+    // 有单价就写回单价表（型号+工序）
+    if(price !== null && !isNaN(price)){
+      const pmKey = model + "|||" + process;
+      pendingPrices[pmKey] = price;
+    }
+  })
+  if(newList.length===0){
+    alert(`没有解析到有效记录，跳过行数：${skipCount}` + (sampleBad?`\n首个无法识别的行：\n${sampleBad}`:""));
+    return;
+  }
+  // 先把单价写回单价表（导入的单价优先生效）
+  const priceKeyCount = Object.keys(pendingPrices).length;
+  if(priceKeyCount > 0){
+    const pm = getPriceMap();
+    Object.keys(pendingPrices).forEach(k=>{ pm[k] = pendingPrices[k]; });
+    savePriceMap(pm);
+  }
+  const old = getRecords();
+  // 查重key：日期+型号+工序+数量，完全一致判定重复，直接覆盖旧记录
+  const keyOfRec = r => `${r.date}||${r.model}||${(typeof normProc==="function"?normProc(r.process):r.process)}||${r.qty}`;
+  const oldMap = {};
+  old.forEach(r=> oldMap[keyOfRec(r)] = r);
+  let overwriteCount = 0;
+  newList.forEach(newR=>{
+    const k = keyOfRec(newR);
+    if(oldMap[k]){
+      oldMap[k] = newR;
+      overwriteCount++;
+    }else{
+      oldMap[k] = newR;
+    }
+  })
+  const all = Object.values(oldMap);
+  saveRecords(all);
+  alert(`✅导入完成：新增${newList.length-overwriteCount}条，覆盖重复${overwriteCount}条，跳过${skipCount}条无效行` + (priceKeyCount>0?`\n已恢复单价：${priceKeyCount} 项`:"\n（本次文本无单价列，单价沿用原来设置）"));
+  document.getElementById("popBackup").classList.add("hide");
+  refreshAll();
+}
+
+//按使用频率获取型号列表
+function getModelByUsage(){
+  const recs = getRecords();
+  const usage = getUsage();
+  const set = new Set(recs.map(r=>r.model));
+  return [...set].sort((a,b)=>{
+    const va = Object.entries(usage).filter(([k])=>k.startsWith(a+"|||")).reduce((s,[,v])=>s+v,0);
+    const vb = Object.entries(usage).filter(([k])=>k.startsWith(b+"|||")).reduce((s,[,v])=>s+v,0);
+    return vb - va || a.localeCompare(b);
+  })
+}
+function getProcessByModelFromRecords(model){
+  if(!model) return [];
+  const arr = getRecords();
+  const usage = getUsage();
+  const set = new Set(arr.filter(x=>x.model === model).map(x=>x.process));
+  return [...set].sort((a,b)=>{
+    const ka = model+"|||"+a;
+    const kb = model+"|||"+b;
+    return (usage[kb]||0)-(usage[ka]||0) || a.localeCompare(b);
+  });
+}
+
+//渲染工序datalist下拉选项
+function renderProcessDatalist(model){
+  const datalist = document.getElementById("procDatalist");
+  datalist.innerHTML = "";
+  const procs = getProcessByModelFromRecords(model);
+  procs.forEach(p=>{
+    const opt = document.createElement("option");
+    opt.value = p;
+    datalist.appendChild(opt);
+  })
+}
+
+//搜索下拉渲染（型号保留搜索，聚焦显示全量）
+function renderModelDropdown(keyword){
+  const drop = document.getElementById("modelDropdown");
+  const list = getModelByUsage().filter(m=>m.includes(keyword.trim()));
+  drop.innerHTML = "";
+  if(list.length===0){drop.style.display="none";return}
+  drop.style.display="block";
+  list.forEach(m=>{
+    const div = document.createElement("div");
+    div.className="search-select-item";
+    div.innerText=m;
+    div.onclick=()=>{
+      document.getElementById("inpModel").value=m;
+      drop.style.display="none";
+      renderProcessDatalist(m);
+      autoFillPrice();
+    }
+    drop.appendChild(div);
+  })
+}
+// 型号输入框事件：输入时过滤，聚焦时显示全量
+document.getElementById("inpModel").addEventListener("input",e=>{
+  renderModelDropdown(e.target.value);
+  renderProcessDatalist(e.target.value);
+});
+document.getElementById("inpModel").addEventListener("focus",e=>renderModelDropdown(""));
+// 工序输入触发自动填充单价
+document.getElementById("inpProcess").addEventListener("input",e=>autoFillPrice());
+// 点击外部关闭型号下拉
+document.addEventListener("click",e=>{
+  if(!document.getElementById("inpModel").contains(e.target)) document.getElementById("modelDropdown").style.display="none";
+})
+
+//获取单价
+function getPrice(model,process){
+  const pm = getPriceMap();
+  const key = model+"|||"+process;
+  return pm[key] ?? null;
+}
+
+//【v2.6 修复】录入时填的单价自动写入单价表，月度汇总不再需要手动设置
+function savePriceFromRecord(model, process, price){
+  const p = Number(price);
+  if(!model || !process || !(p > 0)) return false;
+  const pm = getPriceMap();
+  const key = model+"|||"+process;
+  if(pm[key] !== p){
+    pm[key] = p;
+    savePriceMap(pm);
+  }
+  return true;
+}
+//【v2.6 兼容旧数据】历史记录里已填过单价但单价表缺失的，启动时自动补齐
+function syncPriceMapFromRecords(){
+  const pm = getPriceMap();
+  let changed = 0;
+  getRecords().forEach(r=>{
+    const p = Number(r.price);
+    if(p > 0){
+      const key = r.model+"|||"+r.process;
+      if(pm[key] === undefined){ pm[key] = p; changed++; }
+    }
+  });
+  if(changed > 0) savePriceMap(pm);
+  return changed;
+}
+function autoFillPrice(){
+  const m = document.getElementById("inpModel").value;
+  const p = document.getElementById("inpProcess").value;
+  const pr = getPrice(m,p);
+  document.getElementById("inpPrice").value = pr ?? "";
+}
+function changeQty(delta){
+  const el = document.getElementById("inpQty");
+  let v = Number(el.value) || 0;
+  v = Math.max(0, v+delta);
+  el.value = v;
+}
+
+//添加记录：保留型号工序日期，只清空数量
+function doAdd(){
+  const date = document.getElementById("inpDate").value.trim();
+  const model = document.getElementById("inpModel").value.trim();
+  const process = document.getElementById("inpProcess").value.trim();
+  const qty = Number(document.getElementById("inpQty").value);
+  const price = Number(document.getElementById("inpPrice").value) || null;
+  if(!date || !model || !process || !qty || qty<=0){alert("填写完整");return}
+  const recs = getRecords();
+  recs.push({
+    id:String(Date.now()),
+    date,model,process,qty,price
+  })
+  saveRecords(recs);
+  //【v2.6 修复】首次记新型号时填的单价，立刻写进单价表，汇总自动带出
+  savePriceFromRecord(model, process, price);
+  recordUsage(model,process);
+  // ✅ 保留型号、工序、日期，只清空数量，聚焦数量框
+  tempModel = model;
+  tempProcess = process;
+  tempDate = date;
+  document.getElementById("inpQty").value="";
+  document.getElementById("inpQty").focus();
+  refreshAll();
+}
+
+//======== 批量工序弹窗逻辑 =========
+function openBatchProcessPopup(){
+  const model = document.getElementById("inpModel").value.trim();
+  const date = document.getElementById("inpDate").value.trim();
+  if(!model || !date){
+    alert("请先填写【型号】和【日期】，再打开批量录入");
+    return;
+  }
+  const procs = getProcessByModelFromRecords(model);
+  if(procs.length===0){
+    alert("该型号暂无工序，请先添加工序记录");
+    return;
+  }
+  const container = document.getElementById("batchProcessList");
+  container.innerHTML = "";
+  procs.forEach(p=>{
+    const div = document.createElement("div");
+    div.className = "process-batch-item";
+    div.innerHTML = `
+      <input type="checkbox" class="batch-proc-check" data-proc="${p}" id="chk_${p}">
+      <label for="chk_${p}">${p}</label>
+      <input type="number" min="1" class="batch-proc-qty" data-proc="${p}" placeholder="数量">
+    `
+    container.appendChild(div);
+  })
+  document.getElementById("popBatchProcess").classList.remove("hide");
+}
+function submitBatchProcess(){
+  const model = document.getElementById("inpModel").value.trim();
+  const date = document.getElementById("inpDate").value.trim();
+  const checkBoxList = document.querySelectorAll(".batch-proc-check:checked");
+  if(checkBoxList.length ===0){
+    alert("至少勾选一项工序");
+    return;
+  }
+  const recs = getRecords();
+  let addCount = 0;
+  checkBoxList.forEach(cb=>{
+    const procName = cb.dataset.proc;
+    const qtyInput = document.querySelector(`.batch-proc-qty[data-proc="${procName}"]`);
+    const qtyVal = Number(qtyInput.value);
+    if(isNaN(qtyVal) || qtyVal <=0) return;
+    const price = getPrice(model, procName);
+    recs.push({
+      id:String(Date.now()+Math.random()*100000),
+      date:date,
+      model:model,
+      process:procName,
+      qty:qtyVal,
+      price:price
+    })
+    recordUsage(model, procName);
+    addCount++;
+  })
+  if(addCount===0){
+    alert("没有有效数量，未新增记录");
+    return;
+  }
+  saveRecords(recs);
+  document.getElementById("popBatchProcess").classList.add("hide");
+  alert(`✅批量新增${addCount}条记录！`);
+  //保存当前型号日期，方便继续录入
+  tempModel = model;
+  tempDate = date;
+  refreshAll();
+}
+
+// ========== 【新版维护工序单价弹窗完整逻辑】 ==========
+document.getElementById("btnSetPrice").onclick = ()=> openPriceModal();
+function openPriceModal(preModel="", preProcess=""){
+  document.getElementById("popPrice").classList.remove("hide");
+  renderFilterModelSelect();
+  renderAddModelSelect();
+  refreshAddProcess();
+  updatePriceSortBtn();
+  renderList();
+  if(preModel && preProcess){
+    document.getElementById("addModel").value = preModel;
+    refreshAddProcess();
+    setTimeout(()=>{
+      document.getElementById("addProcess").value = preProcess;
+    },100)
+  }
+}
+function getModelSetFromRecords(){
+  const arr = getRecords();
+  const set = new Set(arr.map(r=>r.model));
+  return [...set].sort();
+}
+//【v2.7 修复】工序候选来源合并：记录 + 单价表，避免新型号/新工序在弹窗里选不到
+function getProcessSetByModel(model){
+  if(!model) return [];
+  const set = new Set(getRecords().filter(r=>r.model===model).map(r=>r.process));
+  Object.keys(getPriceMap()).forEach(k=>{
+    const [m,p] = k.split("|||");
+    if(m===model && p) set.add(p);
+  });
+  return [...set].filter(Boolean).sort();
+}
+function renderFilterModelSelect(){
+  const sel = document.getElementById("filterModel");
+  sel.innerHTML = `<option value="">全部型号</option>`;
+  getAllModels().forEach(m=>sel.innerHTML += `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`);
+  // 保持当前筛选状态，避免下拉显示“全部”但列表仍按旧型号过滤
+  sel.value = filterModelVal || "";
+}
+function renderAddModelSelect(){
+  document.getElementById("addModelList").innerHTML =
+    getAllModels().map(m=>`<option value="${escapeHtml(m)}"></option>`).join("");
+}
+function refreshAddProcess(){
+  const modelVal = document.getElementById("addModel").value.trim();
+  document.getElementById("addProcessList").innerHTML =
+    getProcessSetByModel(modelVal).map(p=>`<option value="${escapeHtml(p)}"></option>`).join("");
+}
+function resetFilter(){
+  filterModelVal = "";
+  searchKeyword = "";
+  document.getElementById("filterModel").value = "";
+  document.getElementById("searchProcess").value = "";
+  renderList();
+}
+function updatePriceSortBtn(){
+  const b = document.getElementById("btnSortPrice");
+  if(!b) return;
+  b.textContent = priceSortMode === "process" ? "按型号排序" : "按工序排序";
+}
+function togglePriceSort(){
+  priceSortMode = priceSortMode === "process" ? "model" : "process";
+  updatePriceSortBtn();
+  renderList();
+}
+function renderList(){
+  const container = document.getElementById("listContainer");
+  const pm = getPriceMap();
+  const allItems = Object.entries(pm).map(([k,v])=>{
+    const [mod,pro] = k.split("|||");
+    return {key:k,model:mod,process:pro,price:v};
+  });
+  //【v2.9】列表排序：默认按型号（型号→工序），可切到按工序（工序→型号）
+  const cmp = (a,b)=> String(a).localeCompare(String(b), "zh-CN");
+  allItems.sort((a,b)=> priceSortMode === "process"
+    ? (cmp(a.process,b.process) || cmp(a.model,b.model))
+    : (cmp(a.model,b.model) || cmp(a.process,b.process)));
+  let filtered = allItems.filter(item=>{
+    const matchModel = !filterModelVal || item.model === filterModelVal;
+    const matchKey = !searchKeyword || item.process.includes(searchKeyword);
+    return matchModel && matchKey;
+  });
+  if(filtered.length === 0){
+    container.innerHTML = `<div style="color:#999;padding:12px">${
+      allItems.length===0 ? "还没有任何工序单价，请在上方填写型号、工序、单价后点保存。" : "没有符合筛选条件的工序单价。"
+    }</div>`;
+    return;
+  }
+  //【v2.7 修复】编辑/删除改为按 key 定位，筛选后不会再改错条目
+  container.innerHTML = filtered.map(item=>`
+    <div class="item-row" data-key="${escapeHtml(item.key)}">
+      <div class="item-text">${escapeHtml(item.model)}｜${escapeHtml(item.process)}｜${item.price}</div>
+      <button class="btn btn-small" data-act="edit">编辑</button>
+      <button class="btn btn-small del" data-act="del">删除</button>
+    </div>`).join("");
+}
+document.getElementById("listContainer").addEventListener("click", e=>{
+  const row = e.target.closest(".item-row");
+  if(!row) return;
+  const key = row.dataset.key;
+  if(e.target.dataset.act === "edit") startEdit(key);
+  else if(e.target.dataset.act === "del") delRecord(key);
+});
+document.getElementById("addModel").addEventListener("input", refreshAddProcess);
+document.getElementById("filterModel").addEventListener("change",e=>{
+  filterModelVal = e.target.value;
+  renderList();
+})
+document.getElementById("searchProcess").addEventListener("input",e=>{
+  searchKeyword = e.target.value.trim();
+  renderList();
+})
+function addRecord(){
+  const model = document.getElementById("addModel").value.trim();
+  const process = document.getElementById("addProcess").value.trim();
+  const price = parseFloat(document.getElementById("addPrice").value);
+  if(!model || !process || isNaN(price) || price < 0){
+    alert("请填完整型号、工序、单价");
+    return;
+  }
+  const pm = getPriceMap();
+  const key = model+"|||"+process;
+  if(pm[key] !== undefined){
+    alert(`「${model}｜${process}」已经有单价 ${pm[key]}。\n要改价请在下面列表里点这一条的「编辑」。`);
+    return;
+  }
+  pm[key] = price;
+  savePriceMap(pm);
+  document.getElementById("addModel").value="";
+  document.getElementById("addProcess").value="";
+  document.getElementById("addPrice").value="";
+  renderFilterModelSelect();
+  renderAddModelSelect();
+  refreshAddProcess();
+  renderList();
+  refreshAll();
+}
+function delRecord(key){
+  if(!confirm("确认删除这条单价？")) return;
+  const pm = getPriceMap();
+  delete pm[key];
+  savePriceMap(pm);
+  renderFilterModelSelect();
+  renderAddModelSelect();
+  refreshAddProcess();
+  renderList();
+  refreshAll();
+}
+let editingKey = null;
+//【v2.7 修复】编辑改用 key 定位；型号/工序改为可输入，原值不会被下拉“吃掉”
+function startEdit(key){
+  editingKey = key;
+  const pm = getPriceMap();
+  if(pm[key] === undefined){ renderList(); return; }
+  const [model, process] = key.split("|||");
+  const price = pm[key];
+  const modelList = getAllModels().map(m=>`<option value="${escapeHtml(m)}"></option>`).join("");
+  const container = document.getElementById("listContainer");
+  container.innerHTML = `
+    <div class="item-row edit-row">
+      <input id="editModel" list="editModelList" value="${escapeHtml(model)}" placeholder="型号">
+      <datalist id="editModelList">${modelList}</datalist>
+      <input id="editProcess" list="editProcessList" value="${escapeHtml(process)}" placeholder="工序">
+      <datalist id="editProcessList">${getProcessSetByModel(model).map(p=>`<option value="${escapeHtml(p)}"></option>`).join("")}</datalist>
+      <input type="number" step="0.01" id="editPrice" value="${price}"/>
+      <button class="btn btn-small" onclick="confirmEdit()">确认</button>
+      <button class="btn btn-small gray" onclick="cancelEdit()">取消</button>
+    </div>`;
+  document.getElementById("editModel").addEventListener("input", ()=>{
+    const m = document.getElementById("editModel").value.trim();
+    document.getElementById("editProcessList").innerHTML =
+      getProcessSetByModel(m).map(p=>`<option value="${escapeHtml(p)}"></option>`).join("");
+  });
+}
+function confirmEdit(){
+  const model = document.getElementById("editModel").value.trim();
+  const process = document.getElementById("editProcess").value.trim();
+  const price = parseFloat(document.getElementById("editPrice").value);
+  if(!model || !process || isNaN(price) || price < 0){
+    alert("信息不能为空");
+    return;
+  }
+  const pm = getPriceMap();
+  if(editingKey === null || pm[editingKey] === undefined){
+    alert("这条单价已不存在，请关闭弹窗后重试");
+    renderList();
+    return;
+  }
+  const newKey = model+"|||"+process;
+  if(newKey !== editingKey && pm[newKey] !== undefined){
+    alert("型号+工序已存在，不能保存");
+    return;
+  }
+  delete pm[editingKey];
+  pm[newKey] = price;
+  savePriceMap(pm);
+  // 筛选状态下把型号改掉了，退出筛选，避免保存后列表里看不到这条
+  if(filterModelVal && model !== filterModelVal){
+    filterModelVal = "";
+    document.getElementById("filterModel").value = "";
+  }
+  editingKey = null;
+  renderFilterModelSelect();
+  renderAddModelSelect();
+  refreshAddProcess();
+  renderList();
+  refreshAll();
+}
+function cancelEdit(){
+  editingKey = null;
+  renderList();
+}
+
+//编辑
+window.openEdit = function(id){
+  currentEditingId = id;
+  const arr = getRecords();
+  const r = arr.find(x=>x.id===id);
+  if(!r)return;
+  document.getElementById("editId").value = r.id;
+  document.getElementById("eDate").value = r.date;
+  document.getElementById("eModel").value = r.model;
+  document.getElementById("eProcess").value = r.process;
+  document.getElementById("eQty").value = r.qty;
+  document.getElementById("ePrice").value = r.price ?? "";
+  document.getElementById("popEdit").classList.remove("hide");
+}
+function saveEdit(){
+  const id = document.getElementById("editId").value;
+  const arr = getRecords();
+  const idx = arr.findIndex(x=>x.id===id);
+  if(idx<0)return;
+  arr[idx] = {
+    id,
+    date:document.getElementById("eDate").value,
+    model:document.getElementById("eModel").value.trim(),
+    process:document.getElementById("eProcess").value.trim(),
+    qty:Number(document.getElementById("eQty").value),
+    price:Number(document.getElementById("ePrice").value)||null
+  }
+  saveRecords(arr);
+  //【v2.6 修复】编辑记录时改了单价，同步更新单价表
+  savePriceFromRecord(arr[idx].model, arr[idx].process, arr[idx].price);
+  document.getElementById("popEdit").classList.add("hide");
+  refreshAll();
+}
+window.deleteCurrentRecord = function(){
+  if(!currentEditingId)return;
+  if(!confirm("确认删除这条记录？"))return;
+  let arr = getRecords();
+  arr = arr.filter(x=>x.id!==currentEditingId);
+  saveRecords(arr);
+  document.getElementById("popEdit").classList.add("hide");
+  refreshAll();
+}
+
+//批量删除
+function batchDelete(){
+  const list = document.querySelectorAll("#tbBody input.record-check:checked");
+  if(list.length===0){alert("请勾选要删除的记录");return}
+  if(!confirm(`确定删除选中${list.length}条记录？`))return;
+  const ids = Array.from(list).map(cb=>cb.value);
+  let arr = getRecords();
+  arr = arr.filter(x=>!ids.includes(x.id));
+  saveRecords(arr);
+  refreshAll();
+}
+document.getElementById("checkAll").onchange = function(){
+  document.querySelectorAll("#tbBody input.record-check").forEach(cb=>cb.checked=this.checked);
+}
+
+//排序函数
+function sortRecords(list){
+  const arr = [...list];
+  switch(sortMode){
+    case "date":
+      arr.sort((a,b)=>a.date.localeCompare(b.date));
+      break;
+    case "model":
+      arr.sort((a,b)=>a.model.localeCompare(b.model) || a.date.localeCompare(b.date));
+      break;
+    case "process":
+      arr.sort((a,b)=>a.process.localeCompare(b.process) || a.model.localeCompare(b.model));
+      break;
+  }
+  return arr;
+}
+
+//绑定排序按钮事件【修复排序按钮无效】
+document.getElementById("sortDate").onclick = function(){
+  sortMode = "date";
+  renderDetail();
+}
+document.getElementById("sortModel").onclick = function(){
+  sortMode = "model";
+  renderDetail();
+}
+document.getElementById("sortProcess").onclick = function(){
+  sortMode = "process";
+  renderDetail();
+}
+
+// 明细列表 展开/收起（状态本地记忆）
+let detailCollapsed = false;
+try{ detailCollapsed = localStorage.getItem("detail_collapsed")==="1"; }catch(e){}
+function applyDetailToggle(){
+  const body=document.getElementById("detailBody");
+  const arrow=document.getElementById("detailArrow");
+  if(!body||!arrow) return;
+  body.style.display = detailCollapsed ? "none" : "";
+  arrow.textContent = detailCollapsed ? "▶" : "▼";
+}
+function toggleDetail(){
+  detailCollapsed = !detailCollapsed;
+  try{ localStorage.setItem("detail_collapsed", detailCollapsed?"1":"0"); }catch(e){}
+  applyDetailToggle();
+}
+
+//渲染明细表格，外层增加横向滚动容器，手机左右滑动查看
+function renderDetail(){
+  const selMonth = document.getElementById("selMonth").value;
+  let all = getRecords();
+  if(selMonth){
+    all = all.filter(r=>r.date.substring(0,7)===selMonth);
+  }
+  const list = sortRecords(all);
+  const tbody = document.getElementById("tbBody");
+  tbody.innerHTML = "";
+  const imgs = getModelImages();
+  let modelCounter = new Map();
+  let lastModel = "";
+  list.forEach((r,idx)=>{
+    if(r.model !== lastModel){
+      lastModel = r.model;
+      modelCounter.set(r.model,0);
+    }
+    let cnt = modelCounter.get(r.model);
+    const clsIdx = cnt % 5;
+    modelCounter.set(r.model, cnt+1);
+    const tr = document.createElement("tr");
+    tr.className = `row-model-${clsIdx}`;
+    const imgHtml = imgs[r.model]
+      ? `<img class="thumb small" src="${imgs[r.model]}" title="点击放大" data-thumb-model="${escapeHtml(r.model)}">`
+      : "";
+    tr.innerHTML = `
+      <td><input class="record-check" type="checkbox" value="${r.id}"></td>
+      <td>${escapeHtml(r.date)}</td>
+      <td><div class="img-cell">${imgHtml}<span>${escapeHtml(r.model)}</span></div></td>
+      <td>${escapeHtml(r.process)}</td>
+      <td>${r.qty}</td>
+      <td><button onclick="openEdit('${r.id}')">编辑</button></td>
+    `;
+    tbody.appendChild(tr);
+  })
+  const cntEl = document.getElementById("detailCount");
+  if(cntEl) cntEl.textContent = list.length ? `（${list.length}条）` : "";
+}
+
+// 工具：把数组数字拼成 a+b+c=sum 字符串
+//===== v3.2.0 合单（临时）：勾选当月型号 → 相同工序数量相加，不落库 =====
+var mergePicked = [];   // 本次勾选的型号，临时用，不保存
+// 工序别字归一：填错写法 → 正确写法（车间实际是同一道工序）
+var PROC_ALIAS = { "双针搭头排":"搭头排", "双针搭后排":"搭后排" };
+function normProc(p){ return PROC_ALIAS[p] || p; }
+function aliasPendingCount(){
+  return getRecords().filter(r=>PROC_ALIAS[r.process]).length;
+}
+// 把明细里填错的工序名统一改成正确写法，单价一并搬过去
+function fixAliasRecords(){
+  const pending = getRecords().filter(r=>PROC_ALIAS[r.process]);
+  if(!pending.length){ alert("没有需要改的记录"); return; }
+  const pairs = Object.keys(PROC_ALIAS).map(k=>"「"+k+"」→「"+PROC_ALIAS[k]+"」").join("、");
+  if(!confirm("明细里共 "+pending.length+" 条填错了工序名，统一改成："+pairs+"？\n改完不能撤回。")) return;
+  const recs = getRecords();
+  recs.forEach(r=>{ if(PROC_ALIAS[r.process]) r.process = PROC_ALIAS[r.process]; });
+  saveRecords(recs);
+  const pm = getPriceMap();
+  Object.keys(pm).forEach(k=>{
+    const parts = k.split("|||");
+    if(parts.length!==2) return;
+    const m = parts[0], p = parts[1];
+    if(!PROC_ALIAS[p]) return;
+    const nk = m+"|||"+PROC_ALIAS[p];
+    if(!(nk in pm)) pm[nk] = pm[k];
+    delete pm[k];
+  });
+  savePriceMap(pm);
+  alert("已改好 "+pending.length+" 条");
+  renderSummary();
+}
+function renderAliasTip(){
+  const tip = document.getElementById("mergeAliasTip");
+  if(!tip) return;
+  const recs = getRecords();
+  const cnt = {};
+  recs.forEach(r=>{ if(PROC_ALIAS[r.process]) cnt[r.process] = (cnt[r.process]||0)+1; });
+  const keys = Object.keys(cnt);
+  if(!keys.length){ tip.innerHTML = ""; return; }
+  const total = keys.reduce((a,k)=>a+cnt[k],0);
+  const detail = keys.map(k=>`「${k}」${cnt[k]} 条 → 「${PROC_ALIAS[k]}」`).join("；");
+  tip.innerHTML = '<div style="background:#fff7e6;border:1px solid #ffd591;border-radius:6px;padding:8px;font-size:12px;color:#8a5a00">'
+    + '<div style="margin-bottom:6px">明细里有 '+total+' 条工序名填错了：'+detail+'。合单时已按正确的工序算，要不要顺手把明细里的名字也改过来？</div>'
+    + '<button class="btn btn-small gray" onclick="fixAliasRecords()">统一改成正确写法</button></div>';
+}
+function currentMonthRecords(){
+  const selMonth = document.getElementById("selMonth").value;
+  let arr = getRecords();
+  if(selMonth){ arr = arr.filter(x=>x.date.substring(0,7)===selMonth); }
+  return arr;
+}
+// 组内某工序金额：组内型号单价可能不同，按各自单价分别算钱
+function priceForModel(m, p){
+  let pr = getPrice(m, p);
+  if(pr===null || pr==="" || isNaN(Number(pr))){
+    Object.keys(PROC_ALIAS).forEach(k=>{
+      if(PROC_ALIAS[k]!==p) return;
+      const q = getPrice(m, k);
+      if(!(q===null || q==="" || isNaN(Number(q)))) pr = q;
+    });
+  }
+  return pr;
+}
+function mergeProcMoney(byModel, p){
+  let money = 0, hasPrice = false, pricedQty = 0;
+  const prices = {};
+  const noPrice = [];
+  Object.keys(byModel).forEach(m=>{
+    const pr = priceForModel(m, p);
+    if(pr===null || pr==="" || isNaN(Number(pr))){ noPrice.push(m); return; }
+    hasPrice = true;
+    pricedQty += byModel[m];
+    const n = Number(pr);
+    prices[n] = true;
+    money += byModel[m]*n;
+  });
+  const list = Object.keys(prices).map(Number).sort((a,b)=>a-b);
+  const price = list.length===1 ? String(list[0]) : (list.length>1 ? "多价" : null);
+  return { money: hasPrice ? parseFloat(money.toFixed(2)) : null, price: price, noPrice: noPrice, pricedQty: pricedQty };
+}
+// 渲染勾选列表（只列当月有记录的型号）
+function renderMergeSummary(){
+  const pick = document.getElementById("mergePick");
+  const wrap = document.getElementById("wrapMerge");
+  if(!pick || !wrap) return;
+  const arr = currentMonthRecords();
+  const models = [];
+  arr.forEach(r=>{ if(models.indexOf(r.model)<0) models.push(r.model); });
+  models.sort();
+  mergePicked = mergePicked.filter(m=>models.indexOf(m)>=0);
+  if(models.length===0){
+    pick.innerHTML = '<span style="color:#aaa;font-size:13px">当月还没有记账</span>';
+    wrap.innerHTML = "";
+    renderAliasTip();
+    return;
+  }
+  pick.innerHTML = models.map(m=>`<label style="display:inline-flex;align-items:center;gap:7px;width:48%;font-size:13px;padding:6px 0;vertical-align:top"><input type="checkbox" class="merge-chk" value="${escapeHtml(m)}"${mergePicked.indexOf(m)>=0?" checked":""} onchange="onMergePickChange(this)"> <span>${escapeHtml(m)}</span></label>`).join("");
+  renderAliasTip();
+  renderMergeResult();
+}
+function onMergePickChange(el){
+  if(el.checked){ if(mergePicked.indexOf(el.value)<0) mergePicked.push(el.value); }
+  else{ mergePicked = mergePicked.filter(m=>m!==el.value); }
+  renderMergeResult();
+}
+function renderMergeResult(){
+  const wrap = document.getElementById("wrapMerge");
+  if(!wrap) return;
+  if(mergePicked.length<2){
+    wrap.innerHTML = '<span style="color:#aaa;font-size:13px">勾选两个及以上型号，这里会把相同工序的数量加起来</span>';
+    return;
+  }
+  const arr = currentMonthRecords().filter(r=>mergePicked.indexOf(r.model)>=0);
+  if(!arr.length){ wrap.innerHTML = '<span style="color:#aaa;font-size:13px">所选型号当月没有记录</span>'; return; }
+  const procs = {};
+  let totalQty = 0;
+  arr.forEach(r=>{
+    const key = normProc(r.process);
+    if(!procs[key]) procs[key] = { qty:[], byModel:{} };
+    procs[key].qty.push(r.qty);
+    procs[key].byModel[r.model] = (procs[key].byModel[r.model]||0) + r.qty;
+    totalQty += r.qty;
+  });
+  const name = mergePicked.join("+");
+  let out = `<div class="sum-model-title"><span>${escapeHtml(name)}</span></div>\n`;
+  // 核对行：勾选型号当月的明细条数 / 工序数，跟明细列表对得上就说明一条没漏
+  out += `<div style="font-size:12px;color:#888;margin:2px 0 4px 2px">本次由这些型号当月的 ${arr.length} 条明细汇总而成 · ${Object.keys(procs).length} 道工序 · 合计 ${totalQty} 双</div>\n`;
+  let totalMoney = 0, unpaidQty = 0;
+  Object.keys(procs).sort().forEach(p=>{
+    const qtyList = procs[p].qty;
+    const qSum = qtyList.reduce((a,b)=>a+b,0);
+    const pm = mergeProcMoney(procs[p].byModel, p);
+    let priceTxt;
+    if(pm.money===null){
+      priceTxt = '<span style="color:#aaa;font-weight:bold">【未设置单价】</span>';
+      unpaidQty += qSum;
+    }else{
+      totalMoney += pm.money;
+      unpaidQty += (qSum - pm.pricedQty);
+      if(pm.noPrice.length){
+        // 有型号没设单价：算式只对应有单价的那部分，必须写清楚，不然看着像算错
+        priceTxt = `[<span style="color:#2563eb;font-weight:bold">${pm.pricedQty}</span>×<span style="color:red;font-weight:bold">${pm.price}</span>=<span style="color:red;font-weight:bold">${pm.money.toFixed(2)}</span>]`
+          + `<span style="color:#c26a00">（${escapeHtml(pm.noPrice.join("、"))} 没设单价，这 ${qSum - pm.pricedQty} 双没算钱）</span>`;
+      }else{
+        priceTxt = `[<span style="color:#2563eb;font-weight:bold">${qSum}</span>×<span style="color:red;font-weight:bold">${pm.price}</span>=<span style="color:red;font-weight:bold">${pm.money.toFixed(2)}</span>]`;
+      }
+    }
+    out += `<div class="merge-line"><span class="mp">${escapeHtml(p)}</span> → ${qtyList.join("+")}=<span style="color:#2563eb;font-weight:bold">${qSum}</span> ${priceTxt}</div>\n`;
+  });
+  const moneyTxt = totalMoney>0 ? `<span style="color:red;font-weight:bold">${totalMoney.toFixed(2)}元</span>` : '<span style="color:#aaa;font-weight:bold">未设置单价</span>';
+  const unpaidTxt = (unpaidQty>0 && totalMoney>0) ? `<div style="font-size:12px;color:#c26a00;font-weight:normal;margin-left:20px;margin-bottom:8px">⚠ 其中 ${unpaidQty} 双所在型号没设单价，没算钱；补上单价就自动算进去</div>` : "";
+  out += `<div style="font-size:16px;font-weight:bold;margin-left:20px;margin-bottom:8px;margin-top:6px">【${escapeHtml(name)} 合计：<span style="color:#2563eb;font-weight:bold">${totalQty}双</span>，${moneyTxt}】</div>` + unpaidTxt;
+  wrap.innerHTML = out;
+}
+
+function makeCalcStr(numArr){
+  const sum = numArr.reduce((s,v)=>s+v,0);
+  return numArr.join("+") + "=" + sum;
+}
+
+//渲染汇总【样式修改：型号黑字加大加粗，工序合计红字突显】
+function renderSummary(){
+  const selMonth = document.getElementById("selMonth").value;
+  let arr = getRecords();
+  if(selMonth){
+    arr = arr.filter(x=>x.date.substring(0,7)===selMonth);
+  }
+  const group = {};
+  arr.forEach(r=>{
+    if(!group[r.model]) group[r.model]={};
+    if(!group[r.model][r.process]) group[r.model][r.process]=[];
+    group[r.model][r.process].push(r.qty);
+  })
+  let totalQty = 0;
+  let totalMoney = 0;
+  const imgs = getModelImages();
+  let out = "";
+  Object.keys(group).sort().forEach(m=>{
+    // 型号名称：黑字18px加粗，前面可带配图
+    const imgHtml = imgs[m]
+      ? `<img class="thumb small" src="${imgs[m]}" title="点击放大" data-thumb-model="${escapeHtml(m)}">`
+      : "";
+    out += `<div class="sum-model-title">${imgHtml}<span>${escapeHtml(m)}</span></div>\n`;
+    const procs = group[m];
+    let modSum = 0;
+    let modMoney = 0;
+    Object.keys(procs).sort().forEach(p=>{
+      const qtyList = procs[p];
+      const calcStr = makeCalcStr(qtyList);
+      const qSum = qtyList.reduce((s,v)=>s+v,0);
+      modSum += qSum;
+      totalQty += qSum;
+      const pr = getPrice(m,p);
+      const prNum = pr===null ? null : Number(pr);
+      const money = prNum===null ? null : parseFloat((qSum*prNum).toFixed(2));
+      let priceTxt;
+      if(prNum===null){
+        priceTxt = `<span class="set-price-btn" onclick="openPriceModal('${m}','${p}')">⚙️ 设置单价</span>`;
+      }else{
+        totalMoney += qSum*prNum;
+        modMoney += qSum*prNum;
+        // 新格式：[合计×单价=金额]，合计蓝色，单价/金额红色
+        priceTxt = `[<span style="color:#2563eb;font-weight:bold">${qSum}</span>×<span style="color:red;font-weight:bold">${pr}</span>=<span style="color:red;font-weight:bold">${money}</span>]`;
+      }
+      // 计算式里的合计数量也用蓝色突显
+      const calcHtml = `${qtyList.join("+")}=<span style="color:#2563eb;font-weight:bold">${qSum}</span>`;
+      out += ` ${p} → ${calcHtml}  ${priceTxt}\n`;
+    })
+    // 型号合计：双数蓝色、金额红色，16px 加粗突显
+    const modMoneyTxt = modMoney>0 ? `<span style="color:red;font-weight:bold">${modMoney.toFixed(2)}元</span>` : `<span style="color:#aaa;font-weight:bold">未设置单价</span>`;
+    out += `<div style="font-size:16px;font-weight:bold;margin-left:20px;margin-bottom:8px">【${m}总合计：<span style="color:#2563eb;font-weight:bold">${modSum}双</span>，${modMoneyTxt}】</div>\n\n`;
+  })
+  let moneyTip = totalMoney>0 ? `<span style="color:#2563eb;font-weight:bold;font-size:16px">总金额：${totalMoney.toFixed(2)}</span>` : "【缺少单价，无法统计总金额】";
+  out += `<span style="font-weight:bold;font-size:16px">当月总产量：${totalQty}</span> ${moneyTip}`;
+  document.getElementById("wrapSummary").innerHTML = out;
+  // v3.1.8：额外渲染独立的「合单汇总」区块，上面的按型号汇总保持原样
+  try{ renderMergeSummary(); }catch(e){ console.warn("renderMergeSummary", e); }
+}
+
+//复制文本【修复复制失效，增加成功/失败提示，制表符Tab格式】
+document.getElementById("btnCopy").onclick = async ()=>{
+  const selMonth = document.getElementById("selMonth").value;
+  let arr = getRecords();
+  if(selMonth){
+    arr = arr.filter(x=>x.date.substring(0,7)===selMonth);
+  }
+  arr.sort((a,b)=>a.date.localeCompare(b.date));
+  // 表头使用制表符分隔（v2.10：明细增加单价列）
+  let txt = `====== ${selMonth} 生产记录明细 ======\n`;
+  txt += `日期\t型号\t工序\t数量\t单价\n`;
+  // 单价取值：优先记录里填的单价，其次按型号+工序从单价表带出
+  const rowPrice = r => {
+    const p1 = Number(r.price);
+    if(p1 > 0) return p1;
+    const p2 = getPrice(r.model, r.process);
+    if(p2 === null || p2 === undefined || p2 === "") return null;
+    const n = Number(p2);
+    return isNaN(n) ? null : n;
+  };
+  arr.forEach(r=>{
+    // 数据行使用制表符分隔，替代原来的|
+    const pr = rowPrice(r);
+    txt += `${r.date}\t${r.model}\t${r.process}\t${r.qty}\t${pr===null?"":pr}\n`;
+  })
+  txt += `\n====== 汇总统计 ======\n`;
+  const group = {};
+  arr.forEach(r=>{
+    if(!group[r.model]) group[r.model]={};
+    if(!group[r.model][r.process]) group[r.model][r.process]=[];
+    group[r.model][r.process].push(r.qty);
+  })
+  let totalQty =0;
+  Object.keys(group).sort().forEach(m=>{
+    txt += `${m}\n`;
+    let modSum=0;
+    let modMoney=0;
+    Object.keys(group[m]).sort().forEach(p=>{
+      const qtyList = group[m][p];
+      const calcStr = makeCalcStr(qtyList);
+      const qSum = qtyList.reduce((s,v)=>s+v,0);
+      modSum+=qSum;
+      totalQty+=qSum;
+      const pr = getPrice(m,p);
+      const prNum = pr===null ? null : Number(pr);
+      const money = prNum===null ? null : parseFloat((qSum*prNum).toFixed(2));
+      if(prNum!==null) modMoney += qSum*prNum;
+      let pt = pr===null ? "【未设置单价】" : `[${qSum}×${pr}=${money}]`;
+      // 汇总行也使用制表符缩进
+      txt += `\t${p} → ${calcStr} ${pt}\n`;
+    })
+    const modMoneyTxt = modMoney>0 ? `${modMoney.toFixed(2)}元` : "未设置单价";
+    txt += `\t【${m}总合计：${modSum}双，${modMoneyTxt}】\n\n`;
+  })
+  txt += `当月总产量：${totalQty}`;
+  // 文本过长时剪贴板会被截断，改为放进文本框全选复制 / 下载文件
+  if(txt.length > 6000){
+    document.getElementById("backupText").value = txt;
+    openBackup("in");
+    setTimeout(()=>{ try{ selectAllBackupText(true); }catch(e){} },150);
+    alert("数据较多（"+txt.length+"字符），已放入文本框并自动全选。\n点系统「复制」，或直接用「下载CSV文件」，不会丢数据。");
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(txt);
+    alert("✅复制成功，可直接粘贴到Excel/WPS");
+  }catch(err){
+    document.getElementById("backupText").value = txt;
+    openBackup("in");
+    alert("复制失败，已放进文本框，请点「全选文本」手动复制。");
+  }
+}
+
+// ===== 型号配图逻辑 =====
+let currentImgModel = "";
+
+// 备份：把所有「型号 + 配图」打包成一个 json 文件
+function backupModelImages(){
+  const imgs = getModelImages();
+  const models = Object.keys(imgs).filter(k=>imgs[k]);
+  if(models.length===0){
+    alert("当前还没有任何型号配图，不用备份。");
+    return;
+  }
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const stamp = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const filename = `配图备份_${stamp}.json`;
+  let totalKB = 0;
+  models.forEach(m=>{ totalKB += Math.round(imgs[m].length/1024); });
+  const payload = {
+    app: "工作手册",
+    type: "modelImages",
+    ver: 1,
+    time: d.toLocaleString("zh-CN"),
+    count: models.length,
+    images: imgs
+  };
+  const text = JSON.stringify(payload);
+  try{
+    const blob = new Blob([text], {type:"application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 2000);
+    alert(`✅已生成配图备份：${filename}\n型号 ${models.length} 个，约 ${totalKB}KB\n\n若手机没弹出下载，请到「文件管理 / 下载」里找这个文件。换手机或重装后点「恢复」选它即可。`);
+  }catch(e){
+    alert("备份文件生成失败：" + e.message);
+  }
+}
+
+// 恢复：从备份 json 把「型号 + 配图」写回本地
+function restoreModelImages(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    let data = null;
+    try{
+      data = JSON.parse(String(ev.target.result || ""));
+    }catch(err){
+      alert("读取失败：这不是有效的配图备份文件（内容不是 JSON）");
+      e.target.value = ""; return;
+    }
+    const imgs = data && data.images;
+    if(!imgs || typeof imgs !== "object"){
+      alert("读取失败：文件里没有 images 字段，可能不是配图备份");
+      e.target.value = ""; return;
+    }
+    const names = Object.keys(imgs).filter(k=>imgs[k]);
+    if(names.length===0){
+      alert("备份文件里没有可用配图");
+      e.target.value = ""; return;
+    }
+    const cur = getModelImages();
+    let add = 0, ov = 0;
+    names.forEach(k=>{ if(cur[k]) ov++; else add++; });
+    const preview = names.slice(0,6).join("、") + (names.length>6 ? "…" : "");
+    if(!confirm(`备份时间：${data.time || "未知"}\n共 ${names.length} 个型号：${preview}\n\n将新增 ${add} 个，覆盖 ${ov} 个同名型号配图，继续吗？`)){
+      e.target.value = ""; return;
+    }
+    names.forEach(k=>{ cur[k] = imgs[k]; });
+    if(saveModelImages(cur)){
+      alert(`✅恢复完成：新增 ${add} 个，覆盖 ${ov} 个`);
+      renderImgList();
+    }
+    e.target.value = "";
+  };
+  reader.onerror = ()=>{ alert("读取文件失败"); e.target.value = ""; };
+  reader.readAsText(file, "utf-8");
+}
+
+function openImgModal(){
+  document.getElementById("popImg").classList.remove("hide");
+  renderImgList();
+}
+function renderImgList(){
+  const container = document.getElementById("imgListContainer");
+  const tip = document.getElementById("imgSearchTip");
+  container.innerHTML = "";
+  const imgs = getModelImages();
+  const allModels = getAllModels();
+  const kw = (document.getElementById("newImgModel").value || "").trim().toLowerCase();
+  const models = kw ? allModels.filter(m=>m.toLowerCase().indexOf(kw)>=0) : allModels;
+
+  if(allModels.length===0){
+    if(tip) tip.textContent = "";
+    container.innerHTML = '<div style="color:#999;padding:12px">暂无型号，先添加生产记录，或在上方输入新型号再上传图片。</div>';
+    return;
+  }
+  if(tip) tip.textContent = kw
+    ? `搜索「${document.getElementById("newImgModel").value.trim()}」：匹配 ${models.length} 个型号`
+    : `共 ${allModels.length} 个型号`;
+  const quick = document.getElementById("imgQuickView");
+  if(quick){
+    if(kw && models.length===1 && imgs[models[0]]){
+      const m0 = models[0];
+      quick.innerHTML = `
+        <div style="font-weight:bold;margin-bottom:6px">${escapeHtml(m0)}</div>
+        <img src="${imgs[m0]}" data-quick-model="${escapeHtml(m0)}"
+             style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #ddd;cursor:zoom-in">`;
+      quick.style.display = "block";
+    }else{
+      quick.innerHTML = ""; quick.style.display = "none";
+    }
+  }
+  if(models.length===0){
+    container.innerHTML = `<div style="color:#999;padding:12px">没有匹配「${escapeHtml(document.getElementById("newImgModel").value.trim())}」的型号。<br>可直接点「选择图片」以该名称新建。</div>`;
+    return;
+  }
+  models.forEach(m=>{
+    const img = imgs[m];
+    const div = document.createElement("div");
+    div.className = "img-manager-row";
+    div.dataset.model = m;
+    div.innerHTML = `
+      ${img ? `<img src="${img}" alt="${escapeHtml(m)}" data-view-img="1">` : `<div class="no-img">无图</div>`}
+      <div class="img-name">${escapeHtml(m)}${img?`<div style="font-size:11px;color:#999">约 ${Math.round(img.length/1024)}KB</div>`:""}</div>
+      <button class="btn btn-small" data-act="upload">${img?"替换":"上传"}</button>
+      ${img?`<button class="btn btn-small del" data-act="del">删除</button>`:""}
+    `;
+    container.appendChild(div);
+  });
+}
+// 搜索框实时过滤列表（兼容输入法：input / keyup / change / compositionend）
+(function(){
+  const inp = document.getElementById("newImgModel");
+  const go = ()=>renderImgList();
+  inp.addEventListener("input", go);
+  inp.addEventListener("keyup", go);
+  inp.addEventListener("change", go);
+  inp.addEventListener("compositionend", go);
+  inp.addEventListener("search", go);
+})();
+function clearImgSearch(){
+  const inp = document.getElementById("newImgModel");
+  inp.value = "";
+  renderImgList();
+  inp.focus();
+}
+function pickImgForModel(model){
+  currentImgModel = model;
+  const fi = document.createElement("input");
+  fi.type = "file";
+  fi.accept = "image/*";
+  fi.onchange = e=>{
+    const file = e.target.files[0];
+    if(file) uploadImgForModel(currentImgModel, file);
+  };
+  fi.click();
+}
+function onNewImgPick(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const model = document.getElementById("newImgModel").value.trim();
+  if(!model){ alert("请先填写新型号名称"); e.target.value=""; return; }
+  uploadImgForModel(model, file);
+  e.target.value = "";
+}
+async function uploadImgForModel(model, file){
+  // 依次尝试：高清 → 逐级压缩（本地存储有限时自动降档）
+  const presets = [[1000,0.9],[860,0.86],[700,0.8],[560,0.72],[420,0.62],[320,0.55]];
+  let lastErr = null;
+  for(let i=0;i<presets.length;i++){
+    try{
+      const dataUrl = await compressImage(file, presets[i][0], presets[i][1]);
+      const imgs = getModelImages();
+      imgs[model] = dataUrl;
+      if(saveModelImages(imgs, true)){
+        document.getElementById("newImgModel").value = "";
+        renderImgList();
+        refreshAll();
+        const kb = Math.round(dataUrl.length/1024);
+        if(i>0) alert(`存储空间有限，已自动压缩到 ${presets[i][0]}px（约 ${kb}KB）保存。\n想更清晰可删掉不常用的配图。`);
+        return;
+      }
+    }catch(err){ lastErr = err; }
+  }
+  alert("配图保存失败：本地存储已满。请先删除部分配图再试。\n" + (lastErr?lastErr.message:""));
+}
+function deleteImg(model){
+  if(!confirm(`确认删除型号「${model}」的配图？`)) return;
+  const imgs = getModelImages();
+  delete imgs[model];
+  saveModelImages(imgs);
+  renderImgList();
+  refreshAll();
+}
+function viewBigImg(src){
+  document.getElementById("bigImg").src = src;
+  document.getElementById("popImgView").classList.remove("hide");
+  if(window.__imgViewReset) try{ window.__imgViewReset(); }catch(e){}
+}
+function viewBigImgByModel(model){
+  const imgs = getModelImages();
+  if(imgs[model]) viewBigImg(imgs[model]);
+}
+// 事件委托，型号名带引号也不会出错
+document.getElementById("imgListContainer").addEventListener("click", e=>{
+  const row = e.target.closest(".img-manager-row");
+  if(!row) return;
+  const model = row.dataset.model || "";
+  if(e.target.dataset.act === "upload"){
+    pickImgForModel(model);
+  }else if(e.target.dataset.act === "del"){
+    deleteImg(model);
+  }else if(e.target.dataset.viewImg){
+    const imgs = getModelImages();
+    if(imgs[model]) viewBigImg(imgs[model]);
+  }
+});
+document.getElementById("imgQuickView").addEventListener("click", e=>{
+  const m = e.target.dataset && e.target.dataset.quickModel;
+  if(m) viewBigImgByModel(m);
+});
+document.getElementById("tbBody").addEventListener("click", e=>{
+  if(e.target.dataset && e.target.dataset.thumbModel !== undefined){
+    viewBigImgByModel(e.target.dataset.thumbModel);
+  }
+});
+document.getElementById("wrapSummary").addEventListener("click", e=>{
+  if(e.target.dataset && e.target.dataset.thumbModel !== undefined){
+    viewBigImgByModel(e.target.dataset.thumbModel);
+  }
+});
+
+//刷新全部
+function refreshAll(){
+  renderDetail();
+  applyDetailToggle();
+  renderSummary();
+}
+
+// ===== 修复：月份切换监听事件，切换月份自动刷新明细+汇总 =====
+document.getElementById("selMonth").addEventListener("change",function(){
+  refreshAll();
+})
+
+
+
+
+/* ===================== 导入 / 导出数据面板（v2.17） ===================== */
+function openDataSheet(kind){
+  const isOut = kind === "out";
+  document.getElementById("dsTitle").textContent = isOut ? "导出数据" : "导入数据";
+  document.getElementById("dsSub").textContent = isOut
+    ? "备份 = 完整快照（含配图），之后用「导入数据 → 一键还原」恢复"
+    : "还原会覆盖全部数据；导入 CSV/TXT 只追加，不动旧记录";
+  const items = isOut ? [
+    {t:"一键备份", d:"含记录、单价、配图，存成 json 存到「下载」，可用一键还原完整恢复", f:()=>backupAll()},
+    {t:"下载TXT文件", d:"纯文本，Excel 可打开", f:()=>downloadExportFile("txt")},
+    {t:"导出到文本框", d:"生成后可长按全选复制", f:()=>exportTSV()}
+  ] : [
+    {t:"一键还原", d:"选择一键备份生成的 json，整库覆盖恢复（含配图）", f:()=>document.getElementById("fileRestoreAll").click()},
+    {t:"粘贴导入", d:"从 Excel 复制一片区域，粘贴进来导入", f:()=>importData()},
+    {t:"从文件导入", d:"选择 CSV / TXT 文件导入（追加，不删旧记录）", f:()=>document.getElementById("fileImport").click()}
+  ];
+  document.getElementById("dsList").innerHTML = items.map((it,i)=>
+    `<button class="ds-item" onclick="dsRun(${i})">${it.t}<small>${it.d}</small></button>`).join("");
+  window.__dsItems = items;
+  document.getElementById("dataSheet").classList.remove("hide");
+}
+function dsRun(i){
+  const it = (window.__dsItems || [])[i];
+  closeDataSheet();
+  if(it) setTimeout(()=>{ try{ it.f(); }catch(e){ alert("操作失败：" + e.message); } }, 60);
+}
+function closeDataSheet(){ document.getElementById("dataSheet").classList.add("hide"); }
+
+/* ===================== 自定义月份选择器 ===================== */
+let mpTarget = null, mpY = 0, mpSel = null;
+
+function openMonthPicker(el){
+  mpTarget = el;
+  const v = (el.value || "").trim();
+  const ok = /^\d{4}-\d{2}$/.test(v);
+  mpY = ok ? parseInt(v.slice(0,4), 10) : new Date().getFullYear();
+  mpSel = ok ? v : (()=>{ const n=new Date(); return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"); })();
+  renderMonthPicker();
+  document.getElementById("monthSheet").classList.remove("hide");
+}
+function mpShift(n){ mpY += n; renderMonthPicker(); }
+function renderMonthPicker(){
+  document.getElementById("mpTitle").textContent = mpY + "年";
+  let h = "";
+  for (let m = 1; m <= 12; m++){
+    const ym = mpY + "-" + String(m).padStart(2,"0");
+    h += `<div class="mp-cell${ym === mpSel ? " sel" : ""}" onclick="mpPick('${ym}')">${m}月</div>`;
+  }
+  document.getElementById("mpGrid").innerHTML = h;
+}
+function mpPick(ym){ mpSel = ym; renderMonthPicker(); }
+function mpConfirm(){
+  if (mpTarget && mpSel){
+    mpTarget.value = mpSel;
+    try{ mpTarget.dispatchEvent(new Event("change", {bubbles:true})); }catch(e){}
+  }
+  closeMonthPicker();
+}
+function closeMonthPicker(){
+  document.getElementById("monthSheet").classList.add("hide");
+}
+
+/* ===================== 自定义日期选择器（v2.17） ===================== */
+let dpTarget = null, dpY = 0, dpM = 0, dpSel = null;
+
+function fmtDate(d){
+  const p = n => String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function openDatePicker(el){
+  dpTarget = el;
+  const v = (el.value || "").trim();
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const d = ok ? new Date(v + "T00:00:00") : new Date();
+  dpY = d.getFullYear(); dpM = d.getMonth();
+  dpSel = ok ? v : fmtDate(new Date());
+  renderDatePicker();
+  document.getElementById("dateSheet").classList.remove("hide");
+}
+function dpShift(n){
+  const t = new Date(dpY, dpM + n, 1);
+  dpY = t.getFullYear(); dpM = t.getMonth();
+  renderDatePicker();
+}
+function renderDatePicker(){
+  document.getElementById("dpTitle").textContent = dpY + "年" + (dpM + 1) + "月";
+  const first = new Date(dpY, dpM, 1).getDay();
+  const days = new Date(dpY, dpM + 1, 0).getDate();
+  const todayStr = fmtDate(new Date());
+  let h = "";
+  for (let i = 0; i < first; i++) h += '<div class="dt-cell empty"></div>';
+  for (let d = 1; d <= days; d++){
+    const ds = fmtDate(new Date(dpY, dpM, d));
+    let cls = "dt-cell";
+    if (ds === todayStr) cls += " today";
+    if (ds === dpSel) cls += " sel";
+    h += `<div class="${cls}" onclick="dpPick('${ds}')">${d}</div>`;
+  }
+  document.getElementById("dpGrid").innerHTML = h;
+}
+function dpPick(ds){ dpSel = ds; renderDatePicker(); }
+function dpConfirm(){
+  if (dpTarget && dpSel){
+    dpTarget.value = dpSel;
+    try{ dpTarget.dispatchEvent(new Event("change", {bubbles:true})); }catch(e){}
+    try{ if (typeof dpTarget.onchange === "function") dpTarget.onchange(); }catch(e){}
+  }
+  closeDatePicker();
+}
+function closeDatePicker(){
+  document.getElementById("dateSheet").classList.add("hide");
+}
+
+
+/* ===================== 检测更新（v2.11） ===================== */
+var APP_VERSION_CODE = 320;        // 内部版本号（构建时按 build.sh 参数重写）
+var APP_VERSION_NAME = "3.2.0";    // 显示版本（构建时按 build.sh 参数重写）
+/* 壳里以安装包真实版本为准，避免页面写死后与 APK 显示的版本对不上 */
+(function(){
+  try{
+    if(window.NativeUpdate && typeof window.NativeUpdate.versionName === 'function'){
+      var __vn = String(window.NativeUpdate.versionName() || '');
+      if(/^\d+(\.\d+)+$/.test(__vn)) APP_VERSION_NAME = __vn;
+    }
+  }catch(e){}
+  function paint(){
+    var el = document.getElementById('verText');
+    if(el) el.textContent = '当前版本 v' + APP_VERSION_NAME;
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+})();
+// 版本公告：①Gitee API（带 CORS，最稳）②raw 直读 ③脚本注入（老内核兜底）
+const UPDATE_API_URL  = "https://gitee.com/api/v5/repos/xie-daijia/software-development/contents/update/gongzuo.json?ref=master";
+const UPDATE_JSON_URL = "https://gitee.com/xie-daijia/software-development/raw/master/update/gongzuo.json";
+const UPDATE_JS_URL   = "https://gitee.com/xie-daijia/software-development/raw/master/update/gongzuo.js";
+const UPDATE_LAST_KEY = "gongzuo_last_update_check";
+const UPDATE_AUTO_HOURS = 6;       // 自动检测间隔（小时），启动时超过这个间隔才检测
+
+let updateInfo = null;
+
+function updEl(id){ return document.getElementById(id); }
+
+function b64ToText(b64){
+  const bin = atob(String(b64).replace(/\s+/g, ""));
+  try{
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }catch(e){
+    return decodeURIComponent(escape(bin));
+  }
+}
+
+function parseUpdateText(txt){
+  const m = String(txt).match(/\{[\s\S]*\}/);
+  if(!m) throw new Error("公告格式不对");
+  return JSON.parse(m[0]);
+}
+
+// 方式一：Gitee 开放接口，返回 base64 正文，带 Access-Control-Allow-Origin: *
+function loadUpdateByApi(){
+  return fetch(UPDATE_API_URL + "&t=" + Date.now(), {cache:"no-store"})
+    .then(r=>{ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(j=>{
+      if(!j || !j.content) throw new Error("公告为空");
+      return parseUpdateText(b64ToText(j.content));
+    });
+}
+
+// 方式二：直读 raw 文本
+function loadUpdateByFetch(url){
+  return fetch(url + (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), {cache:"no-store"})
+    .then(r=>{ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(parseUpdateText);
+}
+
+// 方式三：脚本注入（JSONP 式），老内核兜底
+function loadUpdateByScript(url){
+  return new Promise((resolve, reject)=>{
+    const s = document.createElement("script");
+    s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+    const timer = setTimeout(()=>{ done(); reject(new Error("请求超时")); }, 10000);
+    function done(){ clearTimeout(timer); s.onload = s.onerror = null; if (s.parentNode) s.parentNode.removeChild(s); }
+    s.onload = ()=>{ const d = window.__GONGZUO_UPDATE; done(); d ? resolve(d) : reject(new Error("公告内容为空")); };
+    s.onerror = ()=>{ done(); reject(new Error("网络请求失败")); };
+    document.head.appendChild(s);
+  });
+}
+
+function loadUpdateInfo(){
+  return loadUpdateByApi().catch(()=>loadUpdateByFetch(UPDATE_JSON_URL)).catch(()=>loadUpdateByScript(UPDATE_JS_URL));
+}
+
+// 按版本名比较：a>b 返回 1
+function cmpVer(a, b){
+  const pa = String(a).split(".").map(n=>parseInt(n,10)||0);
+  const pb = String(b).split(".").map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){
+    const x = pa[i]||0, y = pb[i]||0;
+    if(x>y) return 1;
+    if(x<y) return -1;
+  }
+  return 0;
+}
+
+function setVerStatus(txt, color){
+  const el = updEl("verText");
+  if(!el) return;
+  el.textContent = txt;
+  el.style.color = color || "#aaa";
+}
+
+// manual=true 手动点「检查更新」；false 为启动自动检测
+function checkUpdate(manual){
+  // 原生外壳里直接用系统下载+安装，体验最好
+  if(window.NativeUpdate && window.NativeUpdate.checkUpdate){
+    if(manual){ try{ window.NativeUpdate.checkUpdate(); return; }catch(e){} }
+    else { return; }
+  }
+  if(manual) setVerStatus("正在检测更新…", "#2563eb");
+  loadUpdateInfo().then(info=>{
+    updateInfo = info || {};
+    const remoteName = String(info.versionName || "?");
+    const remoteCode = cmpVer(remoteName, APP_VERSION_NAME) > 0 ? 999999 : 0;
+    try{ localStorage.setItem(UPDATE_LAST_KEY, String(Date.now())); }catch(e){}
+    if(remoteCode > APP_VERSION_CODE){
+      setVerStatus("发现新版本 v" + remoteName, "#dc2626");
+      showUpdateDialog(remoteName, remoteCode, info);
+    }else{
+      setVerStatus("当前版本 v" + APP_VERSION_NAME + "（已是最新）", "#10b981");
+      if(manual) alert("已是最新版本：v" + APP_VERSION_NAME);
+      setTimeout(()=>setVerStatus("当前版本 v" + APP_VERSION_NAME), 4000);
+    }
+  }).catch(err=>{
+    setVerStatus("当前版本 v" + APP_VERSION_NAME + "（检测失败）", "#aaa");
+    if(manual) alert("检测更新失败：" + (err && err.message ? err.message : "网络异常") + "\n\n请检查手机网络后再试。");
+    setTimeout(()=>setVerStatus("当前版本 v" + APP_VERSION_NAME), 4000);
+  });
+}
+
+function showUpdateDialog(remoteName, remoteCode, info){
+  const pop = updEl("popUpdate");
+  if(!pop) return;
+  updEl("updVer").textContent = "v" + remoteName;
+  updEl("updLog").textContent = info.updateLog || "优化使用体验，修复已知问题。";
+  const size = info.fileSize ? " · " + (info.fileSize/1048576).toFixed(1) + "MB" : "";
+  updEl("updMeta").textContent = "当前 v" + APP_VERSION_NAME + " → 最新 v" + remoteName + size;
+  updEl("updTip").textContent = info.tipText || "点「立即更新」会跳到浏览器下载安装包，下载后按提示安装即可覆盖旧版，账目数据不会丢。";
+  const later = updEl("updLater");
+  later.style.display = info.forceUpdate ? "none" : "";
+  later.onclick = ()=>pop.classList.add("hide");
+  updEl("updGo").onclick = ()=>openDownload(info.apkUrl);
+  pop.classList.remove("hide");
+}
+
+// 打开下载地址：优先系统浏览器（WebView 内直接下 APK 装不了）
+function openDownload(url){
+  if(!url || !String(url).trim()){ alert("版本公告里还没有填下载地址，请联系维护者。"); return; }
+  let u = String(url).trim();
+  if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+  let left = false;
+  function mark(){ left = true; }
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) mark(); });
+  window.addEventListener("blur", mark);
+  try{
+    const w = window.open(u, "_blank");
+    if(!w) location.href = u;
+  }catch(e){
+    location.href = u;
+  }
+  // 没跳出去（被 WebView 拦了）才提示复制链接
+  setTimeout(()=>{
+    if(left || document.hidden) return;
+    if(confirm("没有跳出浏览器？\n点「确定」复制下载链接，粘贴到手机浏览器打开即可下载安装。")){
+      copyText(u);
+    }
+  }, 1600);
+}
+
+function copyText(t){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(()=>alert("链接已复制"), ()=>fallbackCopy(t));
+      return;
+    }
+  }catch(e){}
+  fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); alert("链接已复制"); }
+  catch(e){ prompt("请长按复制下面的链接：", t); }
+  document.body.removeChild(ta);
+}
+
+// 启动自动检测：间隔 UPDATE_AUTO_HOURS 小时以上才请求，不打扰日常使用
+function autoCheckUpdate(){
+  if(window.NativeUpdate) return;   // 原生包由 MainActivity 负责检测
+  let last = 0;
+  try{ last = parseInt(localStorage.getItem(UPDATE_LAST_KEY) || "0", 10); }catch(e){}
+  if(Date.now() - last < UPDATE_AUTO_HOURS * 3600 * 1000) return;
+  checkUpdate(false);
+}
+
+//初始化
+{
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,"0");
+  document.getElementById("selMonth").value = `${y}-${m}`;
+  //恢复上次临时录入的型号工序日期
+  if(tempModel && tempProcess && tempDate){
+    document.getElementById("inpModel").value = tempModel;
+    renderProcessDatalist(tempModel);
+    document.getElementById("inpProcess").value = tempProcess;
+    document.getElementById("inpDate").value = tempDate;
+    autoFillPrice();
+  }else{
+    document.getElementById("inpDate").value = fmtDate(new Date());
+  }
+  //【v2.6 兼容旧数据】把历史记录里已填的单价补进单价表
+  syncPriceMapFromRecords();
+  refreshAll();
+  // 启动后延迟自动检测更新（6 小时内已查过则跳过）
+  setTimeout(autoCheckUpdate, 2500);
+}
+</script>
+<!--EB:BEGIN-->
+<div id="ebMask"><div id="ebBox">
+  <h3>退出工作手册？</h3><p>数据都在本机，随时可以再打开</p>
+  <button id="ebExit">退出</button><button id="ebStay">继续</button>
+</div></div>
+<div id="ebHint">再滑一次退出</div>
+<!--EB:END--><!--EB:BEGIN--><script>
+  /* ================= 侧滑返回 / 退出（edgeback） ================= */
+  var EB = (function(){
+    var EDGE = 0.055, MIN_DX = 0.13, MAX_MS = 650, GAP_MS = 1600;
+    var hits = 0, lastT = 0, st = null, hintT = 0;
+    var hintEl = document.getElementById('ebHint'), mask = document.getElementById('ebMask');
+    function vw(){ return window.innerWidth || document.documentElement.clientWidth || 360; }
+    function hint(msg){
+      if(!hintEl) return;
+      hintEl.textContent = msg; hintEl.classList.add('on');
+      clearTimeout(hintT); hintT = setTimeout(function(){ hintEl.classList.remove('on'); }, 1100);
+    }
+    function back(){ var ps=document.querySelectorAll('.pop:not(.hide)');if(ps.length){var t=ps[ps.length-1];t.classList.add('hide');return true;}var d=document.getElementById('modelDropdown');if(d&&getComputedStyle(d).display!=='none'){d.style.display='none';return true;}return false; }
+    function showExit(){ hintEl && hintEl.classList.remove('on'); mask.classList.add('on'); }
+    function hideExit(){ mask.classList.remove('on'); }
+    document.getElementById('ebExit').addEventListener('click', function(){
+      hideExit();
+      try{
+        if (window.AndroidExit && typeof window.AndroidExit.exitGame === 'function'){ window.AndroidExit.exitGame(); return; }
+      }catch(e){}
+      if (typeof null === 'function'){ try{ null(); return; }catch(e){} }
+    });
+    document.getElementById('ebStay').addEventListener('click', hideExit);
+    function onStart(e){
+      if (mask.classList.contains('on')){ st = null; return; }
+      if (e.touches && e.touches.length > 1){ st = null; return; }
+      var t = e.touches ? e.touches[0] : e, w = vw(), x = t.clientX;
+      if (x <= w * EDGE) st = { side: 1, x0: x, t0: Date.now() };
+      else if (x >= w * (1 - EDGE)) st = { side: -1, x0: x, t0: Date.now() };
+      else st = null;
+    }
+    function onEnd(e){
+      if (!st) return;
+      var t = (e.changedTouches && e.changedTouches[0]) || e, w = vw();
+      var dx = (t.clientX - st.x0) * st.side, dt = Date.now() - st.t0;
+      st = null;
+      if (dx < w * MIN_DX || dt > MAX_MS) return;
+      var now = Date.now();
+      if (hits && now - lastT > GAP_MS) hits = 0;
+      if (back()){ hits = 0; lastT = 0; return; }
+      hits++; lastT = now;
+      if (hits >= 2){ hits = 0; showExit(); } else hint('再滑一次退出');
+    }
+    window.addEventListener('touchstart', onStart, { passive:true });
+    window.addEventListener('touchend', onEnd, { passive:true });
+    window.addEventListener('touchcancel', function(){ st = null; }, { passive:true });
+    return { back: back, showExit: showExit, hideExit: hideExit };
+  })();
+  window.__eb = EB;
+  window.__onBack = function(){
+    if (EB.back()) return false;
+    EB.showExit();
+    return false;
+  };
+</script>
+
+<script>
+/* ===== 大图查看：双指缩放 / 单指拖动 / 双击放大 ===== */
+(function(){
+  var pop=document.getElementById('popImgView'), img=document.getElementById('bigImg');
+  var wrap=document.getElementById('imgViewWrap'), tip=document.getElementById('imgViewTip');
+  var closeBtn=document.getElementById('imgViewClose');
+  if(!pop||!img||!wrap) return;
+  var s=1, tx=0, ty=0, pinch=null, pan=null, lastTap=0, moved=false;
+
+  function baseSize(){ return { w: img.clientWidth || img.naturalWidth || 1, h: img.clientHeight || img.naturalHeight || 1 }; }
+  function clampPos(){
+    var W=wrap.clientWidth, H=wrap.clientHeight, b=baseSize();
+    var mx=Math.max(0,(b.w*s-W)/2), my=Math.max(0,(b.h*s-H)/2);
+    if(tx>mx) tx=mx; if(tx<-mx) tx=-mx;
+    if(ty>my) ty=my; if(ty<-my) ty=-my;
+  }
+  function apply(){
+    if(s<=1.001){ s=1; tx=0; ty=0; }
+    clampPos();
+    img.style.transform = (s===1 && tx===0 && ty===0) ? '' : ('translate('+tx+'px,'+ty+'px) scale('+s+')');
+    if(tip) tip.style.opacity = s>1 ? '0' : '1';
+  }
+  function reset(){ s=1; tx=0; ty=0; pinch=null; pan=null; lastTap=0; img.style.transform=''; if(tip) tip.style.opacity='1'; }
+  function zoomAt(ns, cx, cy){
+    var W=wrap.clientWidth, H=wrap.clientHeight;
+    var ox=cx-W/2-tx, oy=cy-H/2-ty, r=ns/s;
+    tx -= ox*(r-1); ty -= oy*(r-1); s=ns; apply();
+  }
+  function dist(a,b){ return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); }
+
+  wrap.addEventListener('touchstart', function(e){
+    moved=false;
+    if(e.touches.length>=2){
+      pinch={ d: dist(e.touches[0],e.touches[1]) || 1, s0: s };
+      pan=null;
+    } else if(e.touches.length===1 && s>1.001){
+      pan={ x:e.touches[0].clientX, y:e.touches[0].clientY };
+    } else { pan=null; }
+  }, {passive:true});
+
+  wrap.addEventListener('touchmove', function(e){
+    if(e.touches.length>=2 && pinch){
+      e.preventDefault(); moved=true;
+      var d=dist(e.touches[0],e.touches[1]);
+      var ns=Math.min(6, Math.max(1, pinch.s0 * (d/pinch.d)));
+      var r=wrap.getBoundingClientRect();
+      var mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
+      var my=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+      zoomAt(ns, mx, my);
+    } else if(e.touches.length===1 && pan){
+      e.preventDefault(); moved=true;
+      tx += e.touches[0].clientX-pan.x;
+      ty += e.touches[0].clientY-pan.y;
+      pan.x=e.touches[0].clientX; pan.y=e.touches[0].clientY;
+      apply();
+    }
+  }, {passive:false});
+
+  wrap.addEventListener('touchend', function(e){
+    if(e.touches.length>0) return;
+    pinch=null; pan=null;
+    if(s<1.02){ s=1; tx=0; ty=0; apply(); }
+    if(!moved){
+      var now=Date.now(), t=e.changedTouches[0];
+      if(now-lastTap<300){
+        lastTap=0;
+        var r=wrap.getBoundingClientRect();
+        if(s>1.2){ s=1; tx=0; ty=0; apply(); }
+        else zoomAt(2.6, t.clientX-r.left, t.clientY-r.top);
+      } else lastTap=now;
+    }
+  }, {passive:true});
+
+  wrap.addEventListener('click', function(e){
+    if(e.target===wrap && s<=1.02) pop.classList.add('hide');
+  });
+  if(closeBtn) closeBtn.addEventListener('click', function(){ pop.classList.add('hide'); });
+  window.__imgViewReset = reset;
+})();
+</script>
+<!--EB:END--></body>
+</html>
